@@ -1,0 +1,116 @@
+// Diálogos para entrenar listening con situaciones reales de trabajo remoto.
+// preguntas: la opción correcta es SIEMPRE ops[0] (la app mezcla).
+export default [
+  {
+    id: "d-standup", n: 1, titulo: "Daily standup", contexto: "La reunión diaria de 10 minutos: qué hiciste, qué vas a hacer y si estás trabado.",
+    lineas: [
+      ["Sarah", "Morning, everyone! Let's keep it quick. Mike, you wanna kick things off?"],
+      ["Mike", "Sure. Yesterday I wrapped up the pagination for the reports endpoint. Today I'm picking up the CSV export ticket. No blockers."],
+      ["Sarah", "Nice. Alex?"],
+      ["Alex", "Yesterday I worked on the cleanup job. I'm still chasing a bug with the file paths, so today I'll keep digging into that. I'm kind of blocked on access to the staging server, though."],
+      ["Sarah", "Got it. I'll ping the infra folks right after this. Anything else? No? Cool, that's it. Thanks, guys!"],
+    ],
+    vocab: [["kick things off", "arrancar"], ["wrap up", "terminar"], ["pick up (a ticket)", "tomar una tarea"], ["chase a bug", "perseguir un bug"], ["dig into", "investigar a fondo"], ["..., though", "..., igual / de todos modos"], ["the infra folks", "la gente de infraestructura"]],
+    preguntas: [
+      { q: "What did Mike finish yesterday?", ops: ["The pagination for the reports endpoint", "The CSV export", "The cleanup job"] },
+      { q: "What is blocking Alex?", ops: ["Access to the staging server", "A bug in the file paths", "The CSV export"] },
+      { q: "What will Sarah do after the meeting?", ops: ["Talk to the infra team", "Fix the bug", "Review the CSV export"] },
+    ],
+  },
+  {
+    id: "d-slack", n: 1, titulo: "Slack: the deploy got pushed back", contexto: "Un hilo típico de Slack cuando algo se atrasa.",
+    lineas: [
+      ["Tom", "Hey team! Quick heads-up: the deploy got pushed back to Thursday because QA ran into some flaky tests."],
+      ["Priya", "Ugh. Are they the payment tests again?"],
+      ["Tom", "Yep, same ones. I'm gonna circle back with the infra folks and see if we can sort it out by EOD tomorrow."],
+      ["Priya", "And if not?"],
+      ["Tom", "Then we'll ship it behind a feature flag and call it a day. Also, can someone take a stab at the ticket Maria flagged? No rush."],
+      ["Alex", "I've got some bandwidth. I'll take a look this afternoon and let you know."],
+    ],
+    vocab: [["heads-up", "aviso"], ["pushed back", "postergado"], ["flaky tests", "tests inestables"], ["circle back", "retomar"], ["sort it out", "resolverlo"], ["EOD", "fin del día"], ["behind a feature flag", "con la funcionalidad apagada por un flag"], ["call it a day", "darlo por terminado"], ["take a stab at", "intentar"], ["flagged", "marcó / señaló"], ["bandwidth", "tiempo disponible"]],
+    preguntas: [
+      { q: "When is the deploy now?", ops: ["On Thursday", "Today", "Tomorrow at EOD"] },
+      { q: "What's plan B?", ops: ["Release it with the feature turned off by a flag", "Cancel the release", "Rewrite the payment tests"] },
+      { q: "What does Alex offer to do?", ops: ["Look at Maria's ticket", "Fix the flaky tests", "Talk to the infra team"] },
+    ],
+  },
+  {
+    id: "d-code-review", n: 1, titulo: "Code review", contexto: "Una compañera revisó tu pull request.",
+    lineas: [
+      ["Lisa", "Hey, I left a few comments on your PR. Mostly nits, but there's one thing I wanted to talk about."],
+      ["Alex", "Sure, go ahead."],
+      ["Lisa", "In the review service, you're building the SQL query by concatenating strings. That's open to SQL injection."],
+      ["Alex", "Oh, good catch. I'll switch to a prepared statement with parameters."],
+      ["Lisa", "Perfect. Other than that, it looks good to me. Once that's fixed, I'll approve it."],
+      ["Alex", "Great, thanks for the review! I'll push the changes in a bit."],
+    ],
+    vocab: [["nits", "detalles menores"], ["go ahead", "dale / adelante"], ["open to", "expuesto a"], ["good catch", "bien visto"], ["other than that", "aparte de eso"], ["in a bit", "en un rato"]],
+    preguntas: [
+      { q: "What were most of Lisa's comments?", ops: ["Small details", "Serious bugs", "Questions about tests"] },
+      { q: "What's the important problem?", ops: ["The query is open to SQL injection", "The query is slow", "There are no tests"] },
+      { q: "When will Lisa approve the PR?", ops: ["After the fix", "Right now", "Tomorrow"] },
+    ],
+  },
+  {
+    id: "d-recruiter", n: 2, titulo: "First call with a recruiter", contexto: "La primera llamada de un proceso para un trabajo remoto.",
+    lineas: [
+      ["Jenna", "Hi Alex, thanks for taking the time to chat today. How's your day going?"],
+      ["Alex", "Pretty good, thanks! How about you?"],
+      ["Jenna", "Great, thanks for asking. So, to start off, could you tell me a little bit about yourself and what you're currently working on?"],
+      ["Alex", "Sure. I'm a backend developer based in South America. I mainly work with Java and Spring Boot on an internal platform that processes large volumes of images."],
+      ["Jenna", "Sounds interesting! And what are you looking for in your next role?"],
+      ["Alex", "I'd like to join a team with good engineering practices, like code reviews and automated testing, and work on systems at a bigger scale."],
+      ["Jenna", "Got it. This role is fully remote, but we need about four hours of overlap with Eastern Time. Would that work for you?"],
+      ["Alex", "Yes, that works for me. I'm only one or two hours ahead, depending on the time of year."],
+      ["Jenna", "Perfect. And what are your salary expectations?"],
+      ["Alex", "Based on my research for similar roles, I'm looking for something in line with the market for this position, but I'm open to discussing the full package."],
+      ["Jenna", "That's helpful, thanks. The next step would be a technical interview with one of our engineers. I'll send you an email with some available slots."],
+    ],
+    vocab: [["thanks for taking the time", "gracias por tu tiempo"], ["to start off", "para empezar"], ["based in", "radicado en"], ["overlap", "horas en común"], ["ahead", "adelantado (en horario)"], ["salary expectations", "pretensiones salariales"], ["the full package", "el paquete completo (sueldo + beneficios)"], ["slots", "horarios disponibles"]],
+    preguntas: [
+      { q: "What does the company need regarding the schedule?", ops: ["About four hours of overlap with Eastern Time", "Working at night", "Going to the office twice a week"] },
+      { q: "What is Alex looking for in the next role?", ops: ["Good engineering practices and bigger scale", "Only a higher salary", "A management position"] },
+      { q: "What is the next step?", ops: ["A technical interview", "Signing a contract", "Another call with Jenna"] },
+    ],
+  },
+  {
+    id: "d-incident", n: 2, titulo: "Incident: the API is slow", contexto: "Algo se rompió en producción y hay que encontrar la causa.",
+    lineas: [
+      ["Dan", "Hey, are you seeing this? Response times on the reviews endpoint just spiked."],
+      ["Alex", "Yeah, I'm looking at it. The database CPU is at ninety-five percent."],
+      ["Dan", "Did anything go out today?"],
+      ["Alex", "We shipped a new report this morning. Let me check the slow query log. Okay, found it. The new query is doing a full table scan on infractions."],
+      ["Dan", "Can we roll it back?"],
+      ["Alex", "We could, but I think there's a quicker fix. The query filters by camera and date, and there's no index on those columns. I can add a composite index."],
+      ["Dan", "How long would that take?"],
+      ["Alex", "Creating the index should take a couple of minutes. I'll run it on staging first, just to be safe."],
+      ["Dan", "Sounds good. Keep me posted."],
+      ["Alex", "Quick update: the index is in place and response times are back to normal. I'll write up a short post-mortem."],
+    ],
+    vocab: [["spiked", "se dispararon"], ["did anything go out?", "¿se deployó algo?"], ["full table scan", "recorrer toda la tabla"], ["roll it back", "volver a la versión anterior"], ["composite index", "índice compuesto"], ["to be safe", "por las dudas"], ["keep me posted", "mantenéme al tanto"], ["post-mortem", "análisis posterior al incidente"]],
+    preguntas: [
+      { q: "What was the root cause?", ops: ["A new query doing a full table scan", "Too many users", "A network problem"] },
+      { q: "How did they fix it?", ops: ["With a composite index", "By rolling back", "By restarting the server"] },
+      { q: "What does \"keep me posted\" mean?", ops: ["Keep me updated", "Send me a letter", "Post it on Slack"] },
+    ],
+  },
+  {
+    id: "d-design", n: 3, titulo: "Design discussion: processing videos", contexto: "Tenés que estar en desacuerdo con tu líder, con respeto y con argumentos.",
+    lineas: [
+      ["Carlos", "So for the video uploads, I'm thinking we just process them in the request. Keep it simple."],
+      ["Alex", "I see your point, but I'd push back a bit on that. Each video takes around thirty seconds to process, and we get about fifty a minute."],
+      ["Carlos", "Hmm. So what are you suggesting?"],
+      ["Alex", "What if we store the file, return a two oh two Accepted right away, and put a message in a queue? Then a few workers can process the videos in the background."],
+      ["Carlos", "That adds a new moving part, though. Who's going to maintain the queue?"],
+      ["Alex", "Fair enough. The trade-off is more infrastructure, but the API stays fast, and if a worker crashes, the message isn't lost. We could start with a managed queue, like SQS, so there's less to maintain."],
+      ["Carlos", "Okay, that makes sense. Can you write up a short proposal so we can discuss it with the team?"],
+      ["Alex", "Sure, I'll have it ready by tomorrow."],
+    ],
+    vocab: [["I'd push back a bit", "no estaría tan de acuerdo"], ["what if we...", "¿y si...?"], ["right away", "enseguida"], ["a moving part", "una pieza más que puede fallar"], ["fair enough", "es razonable"], ["trade-off", "costo / contra"], ["managed", "administrado (por el proveedor)"], ["write up", "redactar"]],
+    preguntas: [
+      { q: "What did Carlos propose at first?", ops: ["Processing the videos inside the request", "Using Kafka", "Buying more servers"] },
+      { q: "Why does Alex disagree?", ops: ["Processing is slow and there are many videos", "The videos are too big to store", "Queues are free"] },
+      { q: "According to Carlos, what's the downside of the queue?", ops: ["It's another component to maintain", "It's slow", "It loses messages"] },
+    ],
+  },
+];

@@ -1,0 +1,88 @@
+// Práctica de speaking. seg = duración objetivo hablando.
+// Medimos palabras por minuto (WPM): un nativo conversando anda entre 120 y 160.
+export default [
+  {
+    id: "s-intro", n: 1, seg: 60, titulo: "Presentate (entrevista)",
+    prompt: "Introduce yourself as if you were starting a job interview: who you are, what you do, and what you're looking for.",
+    tip: "El modelo es genérico: decilo con tus datos reales. Usá 3 partes: presente (quién sos y qué hacés), pasado (algo que lograste) y futuro (qué buscás). No traduzcas: usá las frases de abajo.",
+    chunks: ["I'm a backend developer based in...", "I mainly work with...", "Recently, I...", "I'm looking for a team where..."],
+    modelo: "Hi, I'm Alex. I'm a backend developer with experience in Java and Spring Boot. I mainly work on an internal platform that processes large volumes of images. Recently, I built a cleanup job in Python that freed up several terabytes of storage. Now I'm looking for a team with strong engineering practices, where I can keep growing and work on systems at a bigger scale.",
+  },
+  {
+    id: "s-standup", n: 1, seg: 45, titulo: "Tu update del standup",
+    prompt: "Give your daily standup update: what you did yesterday, what you'll do today, and if you have any blockers.",
+    tip: "Ayer → hoy → bloqueos. Frases cortas. Nadie quiere un standup de 5 minutos.",
+    chunks: ["Yesterday I wrapped up...", "Today I'm picking up...", "I'm blocked on...", "No blockers for now."],
+    modelo: "Yesterday I wrapped up the endpoint to receive videos from the cameras. Today I'm picking up the ticket for the seatbelt review screen. No blockers for now, but I might need help from the infra team with the storage permissions.",
+  },
+  {
+    id: "s-clarify", n: 1, seg: 30, titulo: "Pedir aclaraciones",
+    prompt: "Your tech lead just said something you didn't understand. Ask for clarification in three different, polite ways.",
+    tip: "No entender es normal. Lo que no está bien es quedarse callado. Preguntar bien te hace sonar senior.",
+    chunks: ["Sorry, could you say that again?", "Sorry, what do you mean by...?", "Just to clarify, ...", "So what you're saying is..."],
+    modelo: "Sorry, could you say that again? I didn't quite get the last part. Sorry, what do you mean by backfill? Just to clarify, do you want me to fix it today, or sometime this week?",
+  },
+  {
+    id: "s-app", n: 1, seg: 60, titulo: "Explicá la app en la que trabajás",
+    prompt: "Explain what the main app at your job does to someone who has never seen it.",
+    tip: "Empezá por el «qué» y el «para quién», después el «cómo». Usá sujetos siempre: «it sends», «they review».",
+    chunks: ["It's an internal web app for...", "When the cameras detect..., they send...", "Then reviewers...", "It's built with..."],
+    modelo: "It's an internal web app for reviewing images. Devices in the field send images to our servers automatically. Then reviewers go through them one at a time and approve or reject each one. It's built with Java and Spring Boot, with a SQL database and MongoDB.",
+  },
+  {
+    id: "s-star", n: 2, seg: 90, titulo: "Un proyecto del que estás orgulloso (STAR)",
+    prompt: "Tell me about a project you're proud of. Use the STAR method: Situation, Task, Action, Result.",
+    tip: "Elegí una historia real tuya con problema, solución y un número concreto. El modelo es un ejemplo: cambiá los datos por los tuyos y practicala hasta que salga sola.",
+    chunks: ["At my company, ...", "I was asked to...", "I wrote a job that...", "I made it resumable, so...", "As a result, we freed up..."],
+    modelo: "At my company, we had many terabytes of old files that were no longer needed, but nobody had cleaned them up, and storage was running out. I was asked to build a process to clean up that storage safely. I wrote a Python job that finds the expired records in the database, locates their files, marks them as deleted and removes them from storage. I made it resumable, so if it stopped halfway, it could pick up where it left off, and I tested it on a test database and test storage first. As a result, we freed up several terabytes, and every deletion is logged, so we have a full audit trail.",
+  },
+  {
+    id: "s-index", n: 2, seg: 60, titulo: "Explicá qué es un índice",
+    prompt: "A junior developer asks you: what is a database index, and when should I use one? Explain it simply.",
+    tip: "Una analogía + cuándo sí + cuándo no. Explicar simple es una habilidad que evalúan mucho.",
+    chunks: ["It's like the index at the back of a book.", "It helps when...", "The trade-off is...", "I wouldn't add one if..."],
+    modelo: "An index is like the index at the back of a book. Instead of reading every page, the database can jump straight to the rows it needs. It helps a lot with columns you filter, join or sort by. The trade-off is that every insert or update also has to update the index, and it takes space. So I wouldn't add one to a small table, or to a column with very few different values.",
+  },
+  {
+    id: "s-walk-through", n: 2, seg: 60, titulo: "Walk us through a feature",
+    prompt: "Your tech lead asks: can you walk us through how you'd approach adding a feature that touches several parts of a messy codebase?",
+    tip: "Si no sabés algo, preguntá. Si falta información, respondé en general: pasos, orden y cuidados.",
+    chunks: ["First, I'd figure out...", "Then I'd start with...", "I'd make small changes and...", "Since the codebase is fragile, I'd..."],
+    modelo: "Sure. First, I'd figure out which parts of the system the feature touches: the database, the backend logic and the UI. Then I'd start with the database changes, because everything else depends on them. I'd make small changes and test each one before moving on. And since the codebase is fragile, I'd double-check that I'm not breaking existing features, ideally by adding a few tests around the code I touch.",
+  },
+  {
+    id: "s-why-remote", n: 2, seg: 60, titulo: "¿Por qué remoto?",
+    prompt: "Why do you want to work remotely for an international company?",
+    tip: "Hablá de crecimiento y de cómo trabajás, no solo de plata. Mostrá que sabés comunicarte de forma asíncrona.",
+    chunks: ["I'd like to grow by...", "I'm comfortable with...", "I'm used to working...", "I write clear updates..."],
+    modelo: "I'd like to grow by working with experienced engineers and better practices, like code reviews, testing and CI. I'm comfortable working independently, and I'm used to figuring things out in a large legacy codebase. I also like async communication: I write clear updates, and I ask questions early when something isn't clear.",
+  },
+  {
+    id: "s-race", n: 3, seg: 60, titulo: "Explicá una race condition",
+    prompt: "Explain what a race condition is and how you would prevent two reviewers from reviewing the same violation.",
+    tip: "Definición + ejemplo concreto de tu dominio + 2 soluciones con su trade-off.",
+    chunks: ["A race condition happens when...", "For example, ...", "One way to prevent it is...", "Another option is..."],
+    modelo: "A race condition happens when the result depends on the timing of two operations running at the same time. For example, two reviewers open the same violation and both submit a verdict. One way to prevent it is an atomic update: set the status to in review only where the status is still pending, and if zero rows were updated, return a conflict. Another option is optimistic locking with a version column, which in JPA is just the version annotation.",
+  },
+  {
+    id: "s-disagree", n: 3, seg: 60, titulo: "Estar en desacuerdo (con respeto)",
+    prompt: "Your teammate wants to process 30-second video jobs inside the HTTP request. Disagree politely and propose an alternative.",
+    tip: "Reconocé su punto → dato concreto → propuesta → trade-off. Sin «you're wrong».",
+    chunks: ["I see your point, but...", "What if we...?", "The trade-off is...", "We could start with..."],
+    modelo: "I see your point, keeping it simple is important. But each video takes around thirty seconds, and with fifty videos a minute we'd run out of threads. What if we store the file, return two oh two right away and process it from a queue with a few workers? The trade-off is one more piece of infrastructure, but we could start with a managed queue so there's less to maintain.",
+  },
+  {
+    id: "s-mistake", n: 3, seg: 75, titulo: "Un error que cometiste",
+    prompt: "Tell me about a time you made a mistake at work. What happened, and what did you learn?",
+    tip: "Elegí algo REAL tuyo (el modelo es solo un ejemplo). Error chico → cómo lo resolviste → qué cambiaste después. Terminá en positivo.",
+    chunks: ["Early in my current job, ...", "I didn't realize that...", "I fixed it by...", "Since then, I always..."],
+    modelo: "Early in my current job, I deployed a change without testing an edge case, and a screen stopped loading for some users. I didn't realize that some old records had empty fields. I fixed it quickly with a null check and let my lead know right away. Since then, I always test with real-looking data, and I try to add a test for every bug I fix, so it doesn't come back.",
+  },
+  {
+    id: "s-weakness", n: 3, seg: 45, titulo: "¿Cuál es tu mayor debilidad?",
+    prompt: "What's your biggest weakness?",
+    tip: "Una debilidad real + qué estás haciendo para mejorarla.",
+    chunks: ["To be honest, ...", "I'm actively working on it by...", "I've noticed that..."],
+    modelo: "To be honest, my spoken English isn't as fast as I'd like yet. I can work and communicate without problems, but sometimes I need a second to find the right words. I'm actively working on it: I practice every day on my commute with listening and speaking exercises, and I've noticed I'm getting faster every month.",
+  },
+];
