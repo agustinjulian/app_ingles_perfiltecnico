@@ -259,6 +259,12 @@ export function anterior() {
   else saltar(primerSegDeItem(i - 1));
 }
 
+// Al cambiar la velocidad, la frase en inglés que está sonando se repite con la velocidad nueva.
+export function aplicarVelocidad() {
+  const sg = segActual();
+  if (P.sonando && sg && sg.t === "say" && sg.lang !== "es") saltar(P.pos);
+}
+
 export const repetir = () => saltar(primerSegDeItem(segActual()?.item ?? 0));
 
 // ±10 s (aproximado)

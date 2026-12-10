@@ -168,7 +168,7 @@ function vAudio(params) {
   h(`<section id="reproductor" class="card reproductor"></section>
   <div class="velocidad">
     <span>Velocidad del inglés:</span>
-    ${[0.8, 0.9, 1, 1.1].map((r) => `<button class="chip ${Math.abs(S.cfg.rate - r) < 0.01 ? "activo" : ""}" data-act="rate" data-r="${r}">${r}×</button>`).join("")}
+    ${[0.75, 0.9, 1, 1.15, 1.3].map((r) => `<button class="chip ${Math.abs(S.cfg.rate - r) < 0.01 ? "activo" : ""}" data-act="rate" data-r="${r}">${r}×</button>`).join("")}
   </div>
   <h2 class="titulo-seccion">Programas</h2>
   ${Object.entries(C.PROGRAMAS).map(([id, p]) => `<button class="card programa" data-act="cargar" data-p="${id}">
@@ -235,6 +235,8 @@ function vAudio(params) {
     S.cfg.rate = Number(el.dataset.r);
     save();
     $$(".velocidad .chip").forEach((c) => c.classList.toggle("activo", c === el));
+    if (player.P.sonando) player.aplicarVelocidad();
+    else tts.decir("This is the new speed.", { lang: "en" });
   };
 }
 
@@ -904,7 +906,7 @@ function vAjustes() {
       <label>Voz en español<select id="vEs">${opc(esV, S.cfg.voiceEs)}</select></label>
       <button class="btn secundario" data-act="probarEs">🔊 Probar</button>
       ${enV.length ? "" : `<p class="sutil">No se encontraron voces en inglés. Instalá «English (United States)» en el motor de texto a voz de Google (Ajustes de Android).</p>`}
-      <label>Velocidad del inglés: <b id="lRate">${S.cfg.rate}×</b><input type="range" id="rate" min="0.7" max="1.2" step="0.05" value="${S.cfg.rate}"></label>
+      <label>Velocidad del inglés: <b id="lRate">${S.cfg.rate}×</b><input type="range" id="rate" min="0.6" max="1.4" step="0.05" value="${S.cfg.rate}"></label>
       <label>Pausas para pensar y repetir: <b id="lPausa">${S.cfg.pausa}×</b><input type="range" id="pausa" min="0.6" max="1.8" step="0.1" value="${S.cfg.pausa}"></label>
       <label>Tarjetas nuevas por mazo por día: <b id="lNuevos">${S.cfg.nuevosPorDia}</b><input type="range" id="nuevos" min="3" max="30" step="1" value="${S.cfg.nuevosPorDia}"></label>
       <label class="switch"><input type="checkbox" id="esPrimero" ${S.cfg.esPrimero ? "checked" : ""}> Conceptos de audio: primero en español</label>
@@ -957,7 +959,7 @@ function vAjustes() {
 }
 
 // ---------------- PWA ----------------
-const VERSION = "1.1.1";
+const VERSION = "1.1.2";
 let deferredInstall = null;
 window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstall = e; });
 
