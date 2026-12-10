@@ -78,6 +78,8 @@ export function audioFrase(f) {
       { t: "wait", ms: 2500, mostrar: "🤔 ¿Qué significa?" },
       { t: "say", text: f.es, lang: "es", mostrar: "🇦🇷 " + f.es },
       { t: "say", text: f.ex, lang: "en", rate: 0.9 },
+      { t: "say", text: f.exEs, lang: "es", mostrar: "🇦🇷 " + f.exEs },
+      { t: "say", text: f.ex, lang: "en", rate: 0.9 },
       { t: "shadow" },
       { t: "say", text: f.ex, lang: "en" },
       { t: "wait", ms: 900 },
@@ -129,7 +131,15 @@ export function audioDialogo(d) {
     pasos.push({ t: "say", text: p.ops[0], lang: "en", mostrar: "✅ " + p.ops[0] });
     pasos.push({ t: "wait", ms: 800 });
   });
-  pasos.push({ t: "say", text: "Ahora, de nuevo, más despacio.", lang: "es" });
+  // Expresiones: siempre se explican antes de volver a escucharlo.
+  pasos.push({ t: "say", text: "Expresiones del diálogo.", lang: "es" });
+  d.vocab.forEach(([en, es]) => {
+    pasos.push({ t: "say", text: en.replace(/\.\.\.|\(.*?\)/g, " "), lang: "en", rate: 0.9, mostrar: "💬 " + en });
+    pasos.push({ t: "wait", ms: 700 });
+    pasos.push({ t: "say", text: es, lang: "es", mostrar: "💬 " + en + " = " + es });
+    pasos.push({ t: "wait", ms: 700 });
+  });
+  pasos.push({ t: "say", text: "Ahora, de nuevo, más despacio. Fijate si reconocés las expresiones.", lang: "es" });
   pasos.push(...lineas(0.85));
   return { titulo: d.titulo, pasos };
 }

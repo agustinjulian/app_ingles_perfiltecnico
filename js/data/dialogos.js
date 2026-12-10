@@ -10,7 +10,7 @@ export default [
       ["Alex", "Yesterday I worked on the cleanup job. I'm still chasing a bug with the file paths, so today I'll keep digging into that. I'm kind of blocked on access to the staging server, though."],
       ["Sarah", "Got it. I'll ping the infra folks right after this. Anything else? No? Cool, that's it. Thanks, guys!"],
     ],
-    vocab: [["kick things off", "arrancar"], ["wrap up", "terminar"], ["pick up (a ticket)", "tomar una tarea"], ["chase a bug", "perseguir un bug"], ["dig into", "investigar a fondo"], ["..., though", "..., igual / de todos modos"], ["the infra folks", "la gente de infraestructura"]],
+    vocab: [["let's keep it quick", "que sea rápido"], ["you wanna...?", "¿querés...? (want to, informal)"], ["kick things off", "arrancar, ser el primero en hablar"], ["no blockers", "nada que me frene"], ["wrap up", "terminar"], ["pick up (a ticket)", "tomar una tarea"], ["chase a bug", "perseguir un bug"], ["dig into", "investigar a fondo"], ["..., though", "..., igual / de todos modos"], ["the infra folks", "la gente de infraestructura"], ["got it", "entendido"], ["that's it", "eso es todo"]],
     preguntas: [
       { q: "What did Mike finish yesterday?", ops: ["The pagination for the reports endpoint", "The CSV export", "The cleanup job"] },
       { q: "What is blocking Alex?", ops: ["Access to the staging server", "A bug in the file paths", "The CSV export"] },
@@ -27,7 +27,7 @@ export default [
       ["Tom", "Then we'll ship it behind a feature flag and call it a day. Also, can someone take a stab at the ticket Maria flagged? No rush."],
       ["Alex", "I've got some bandwidth. I'll take a look this afternoon and let you know."],
     ],
-    vocab: [["heads-up", "aviso"], ["pushed back", "postergado"], ["flaky tests", "tests inestables"], ["circle back", "retomar"], ["sort it out", "resolverlo"], ["EOD", "fin del día"], ["behind a feature flag", "con la funcionalidad apagada por un flag"], ["call it a day", "darlo por terminado"], ["take a stab at", "intentar"], ["flagged", "marcó / señaló"], ["bandwidth", "tiempo disponible"]],
+    vocab: [["heads-up", "aviso"], ["pushed back", "postergado"], ["flaky tests", "tests inestables"], ["circle back", "retomar"], ["sort it out", "resolverlo"], ["EOD", "fin del día"], ["behind a feature flag", "con la funcionalidad apagada por un flag"], ["call it a day", "darlo por terminado"], ["take a stab at", "intentar"], ["flagged", "marcó / señaló"], ["bandwidth", "tiempo disponible"], ["ran into", "se encontró con (un problema)"], ["I'm gonna", "voy a (going to, informal)"], ["ship it", "lanzarlo / deployarlo"], ["take a look", "fijarse / revisar"], ["let you know", "avisarte"]],
     preguntas: [
       { q: "When is the deploy now?", ops: ["On Thursday", "Today", "Tomorrow at EOD"] },
       { q: "What's plan B?", ops: ["Release it with the feature turned off by a flag", "Cancel the release", "Rewrite the payment tests"] },
@@ -44,7 +44,7 @@ export default [
       ["Lisa", "Perfect. Other than that, it looks good to me. Once that's fixed, I'll approve it."],
       ["Alex", "Great, thanks for the review! I'll push the changes in a bit."],
     ],
-    vocab: [["nits", "detalles menores"], ["go ahead", "dale / adelante"], ["open to", "expuesto a"], ["good catch", "bien visto"], ["other than that", "aparte de eso"], ["in a bit", "en un rato"]],
+    vocab: [["left a few comments", "dejé algunos comentarios"], ["PR (pull request)", "pedido para sumar tu código a la rama principal"], ["nits", "detalles menores"], ["go ahead", "dale / adelante"], ["open to", "expuesto a"], ["good catch", "bien visto"], ["other than that", "aparte de eso"], ["in a bit", "en un rato"], ["switch to", "cambiar a"], ["approve", "aprobar"], ["push the changes", "subir los cambios"]],
     preguntas: [
       { q: "What were most of Lisa's comments?", ops: ["Small details", "Serious bugs", "Questions about tests"] },
       { q: "What's the important problem?", ops: ["The query is open to SQL injection", "The query is slow", "There are no tests"] },
@@ -66,7 +66,7 @@ export default [
       ["Alex", "Based on my research for similar roles, I'm looking for something in line with the market for this position, but I'm open to discussing the full package."],
       ["Jenna", "That's helpful, thanks. The next step would be a technical interview with one of our engineers. I'll send you an email with some available slots."],
     ],
-    vocab: [["thanks for taking the time", "gracias por tu tiempo"], ["to start off", "para empezar"], ["based in", "radicado en"], ["overlap", "horas en común"], ["ahead", "adelantado (en horario)"], ["salary expectations", "pretensiones salariales"], ["the full package", "el paquete completo (sueldo + beneficios)"], ["slots", "horarios disponibles"]],
+    vocab: [["How's your day going?", "¿cómo va tu día?"], ["thanks for taking the time", "gracias por tu tiempo"], ["to chat", "charlar"], ["to start off", "para empezar"], ["based in", "radicado en"], ["overlap", "horas en común"], ["ahead", "adelantado (en horario)"], ["salary expectations", "pretensiones salariales"], ["the full package", "el paquete completo (sueldo + beneficios)"], ["slots", "horarios disponibles"], ["fully remote", "100 % remoto"], ["Would that work for you?", "¿te sirve?"], ["in line with the market", "acorde al mercado"], ["the next step", "el próximo paso"]],
     preguntas: [
       { q: "What does the company need regarding the schedule?", ops: ["About four hours of overlap with Eastern Time", "Working at night", "Going to the office twice a week"] },
       { q: "What is Alex looking for in the next role?", ops: ["Good engineering practices and bigger scale", "Only a higher salary", "A management position"] },
@@ -87,7 +87,7 @@ export default [
       ["Dan", "Sounds good. Keep me posted."],
       ["Alex", "Quick update: the index is in place and response times are back to normal. I'll write up a short post-mortem."],
     ],
-    vocab: [["spiked", "se dispararon"], ["did anything go out?", "¿se deployó algo?"], ["full table scan", "recorrer toda la tabla"], ["roll it back", "volver a la versión anterior"], ["composite index", "índice compuesto"], ["to be safe", "por las dudas"], ["keep me posted", "mantenéme al tanto"], ["post-mortem", "análisis posterior al incidente"]],
+    vocab: [["Are you seeing this?", "¿estás viendo esto?"], ["spiked", "se dispararon"], ["did anything go out?", "¿se deployó algo?"], ["full table scan", "recorrer toda la tabla"], ["roll it back", "volver a la versión anterior"], ["composite index", "índice compuesto"], ["to be safe", "por las dudas"], ["keep me posted", "mantenéme al tanto"], ["post-mortem", "análisis posterior al incidente"], ["slow query log", "registro de consultas lentas"], ["in place", "aplicado / ya funcionando"], ["back to normal", "volvieron a la normalidad"], ["quick update", "actualización rápida"]],
     preguntas: [
       { q: "What was the root cause?", ops: ["A new query doing a full table scan", "Too many users", "A network problem"] },
       { q: "How did they fix it?", ops: ["With a composite index", "By rolling back", "By restarting the server"] },
@@ -106,7 +106,7 @@ export default [
       ["Carlos", "Okay, that makes sense. Can you write up a short proposal so we can discuss it with the team?"],
       ["Alex", "Sure, I'll have it ready by tomorrow."],
     ],
-    vocab: [["I'd push back a bit", "no estaría tan de acuerdo"], ["what if we...", "¿y si...?"], ["right away", "enseguida"], ["a moving part", "una pieza más que puede fallar"], ["fair enough", "es razonable"], ["trade-off", "costo / contra"], ["managed", "administrado (por el proveedor)"], ["write up", "redactar"]],
+    vocab: [["I'd push back a bit", "no estaría tan de acuerdo"], ["what if we...", "¿y si...?"], ["right away", "enseguida"], ["a moving part", "una pieza más que puede fallar"], ["fair enough", "es razonable"], ["trade-off", "costo / contra"], ["managed", "administrado (por el proveedor)"], ["write up", "redactar"], ["keep it simple", "mantenerlo simple"], ["in the background", "en segundo plano"], ["have it ready", "tenerlo listo"]],
     preguntas: [
       { q: "What did Carlos propose at first?", ops: ["Processing the videos inside the request", "Using Kafka", "Buying more servers"] },
       { q: "Why does Alex disagree?", ops: ["Processing is slow and there are many videos", "The videos are too big to store", "Queues are free"] },

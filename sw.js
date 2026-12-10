@@ -1,6 +1,6 @@
 // Service worker: guarda la app completa en el celular para usarla sin señal.
 // Al cambiar cualquier archivo, subí VERSION para que el celular baje la versión nueva.
-const VERSION = "v1.1.0";
+const VERSION = "v1.1.1";
 const CACHE = "ingles-backend-" + VERSION;
 
 const ARCHIVOS = [
