@@ -1,6 +1,6 @@
 // Service worker: guarda la app completa en el celular para usarla sin señal.
 // Al cambiar cualquier archivo, subí VERSION para que el celular baje la versión nueva.
-const VERSION = "v1.1.2";
+const VERSION = "v1.1.3";
 const CACHE = "ingles-backend-" + VERSION;
 
 const ARCHIVOS = [
@@ -42,21 +42,26 @@ self.addEventListener("activate", (e) => {
   );
 });
 
+// Archivos de la app (html/js/css): primero la red (máx. 3 s) para recibir siempre la última versión;
+// sin señal, la copia guardada. Librerías e íconos: primero la copia guardada.
+const guardar = (req, res) => { if (res.ok) { const c = res.clone(); caches.open(CACHE).then((k) => k.put(req, c)); } return res; };
+const deCache = (req) => caches.match(req, { ignoreSearch: true }).then((hit) => hit || (req.mode === "navigate" ? caches.match("index.html") : Response.error()));
+
 self.addEventListener("fetch", (e) => {
   const req = e.request;
-  if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
-  e.respondWith(
-    caches.match(req, { ignoreSearch: true }).then((hit) => {
-      if (hit) return hit;
-      return fetch(req)
-        .then((res) => {
-          if (res.ok) {
-            const copia = res.clone();
-            caches.open(CACHE).then((c) => c.put(req, copia));
-          }
-          return res;
-        })
-        .catch(() => (req.mode === "navigate" ? caches.match("index.html") : Response.error()));
-    })
-  );
+  const url = new URL(req.url);
+  if (req.method !== "GET" || url.origin !== location.origin) return;
+  const estatico = /\/(vendor|icons)\//.test(url.pathname);
+  if (estatico) {
+    e.respondWith(caches.match(req, { ignoreSearch: true }).then((hit) => hit || fetch(req).then((r) => guardar(req, r))));
+    return;
+  }
+  e.respondWith(new Promise((resolve) => {
+    let listo = false;
+    const fin = (r) => { if (!listo) { listo = true; resolve(r); } };
+    const t = setTimeout(() => deCache(req).then(fin), 3000);
+    fetch(req, { cache: "no-cache" })
+      .then((r) => { clearTimeout(t); fin(guardar(req, r)); })
+      .catch(() => { clearTimeout(t); deCache(req).then(fin); });
+  }));
 });

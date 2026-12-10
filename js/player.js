@@ -2,7 +2,7 @@
 // (hablar, esperar, pausa para repetir). Pensado para el viaje: manos libres.
 import * as tts from "./tts.js";
 import { S, save, addXP } from "./store.js";
-import { wordCount, plain } from "./util.js";
+import { wordCount, plain, fmt } from "./util.js";
 
 export const P = {
   titulo: "",
@@ -119,9 +119,10 @@ function aplanar(items) {
     for (const st of item.pasos) {
       if (st.t === "say") {
         ultimo = st.text;
+        const html = st.mostrar == null && /[`*\n]/.test(st.text) ? fmt(st.text).replace(/<br>(<pre)|(<\/pre>)<br>/g, "$1$2") : null;
         for (const frase of oraciones(st.text)) {
           const rate = (st.lang === "es" ? 1 : S.cfg.rate) * (st.rate || 1);
-          segs.push({ item: idx, t: "say", text: frase, lang: st.lang, rate: st.rate, hablante: st.hablante, mostrar: st.mostrar ?? frase, dur: frase.length * MS_POR_LETRA / rate + 250 });
+          segs.push({ item: idx, t: "say", text: frase, lang: st.lang, rate: st.rate, hablante: st.hablante, mostrar: st.mostrar ?? frase, html, dur: frase.length * MS_POR_LETRA / rate + 250 });
         }
       } else if (st.t === "wait") {
         segs.push({ item: idx, t: "wait", mostrar: st.mostrar, dur: st.ms * S.cfg.pausa });
@@ -160,12 +161,14 @@ function irASegmento(pos, offset = 0) {
   P.offset = sg && sg.t === "wait" ? Math.max(0, Math.min(offset, sg.dur - 1)) : 0;
   P.idx = sg ? sg.item : 0;
   P.paso = sg ? (sg.mostrar ?? "") : "";
+  P.pasoHtml = sg?.html || null;
 }
 
 async function ejecutarSegmento(sg, tok) {
   segInicio = Date.now() - P.offset;
   P.idx = sg.item;
   P.paso = sg.mostrar ?? "";
+  P.pasoHtml = sg.html || null;
   avisar();
   if (sg.t === "say") {
     await tts.decir(sg.text, { lang: sg.lang, rate: sg.rate, hablante: sg.hablante });
@@ -181,6 +184,7 @@ export function cargar(titulo, items) {
   ({ segs: SEGS, total: TOTAL } = aplanar(items));
   irASegmento(0);
   P.paso = "";
+  P.pasoHtml = null;
   avisar();
 }
 
@@ -208,6 +212,7 @@ export async function reproducir() {
     P.pos = SEGS.length - 1;
     P.offset = SEGS[P.pos]?.dur || 0;
     P.paso = "✅ ¡Terminaste!";
+    P.pasoHtml = null;
     soltarWakeLock();
     mediaSession(false);
     save();

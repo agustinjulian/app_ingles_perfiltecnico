@@ -189,7 +189,7 @@ function vAudio(params) {
     el.innerHTML = `
       <small>${esc(P.titulo)} · parte ${Math.min(P.idx + 1, P.items.length)}/${P.items.length}</small>
       <div class="ahora"><b>${esc(item?.titulo || "")}</b></div>
-      <div class="paso">${esc(P.paso || "")}</div>
+      <div class="paso ${P.pasoHtml ? "con-codigo" : ""}">${P.pasoHtml || esc(P.paso || "")}</div>
       <div id="barra-tiempo">${barra(0, 1)}</div>
       <div class="tiempos"><span id="t-actual">0:00</span><span id="t-total">0:00</span></div>
       <div class="controles">
@@ -959,16 +959,19 @@ function vAjustes() {
 }
 
 // ---------------- PWA ----------------
-const VERSION = "1.1.2";
+const VERSION = "1.1.3";
 let deferredInstall = null;
 window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstall = e; });
 
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
-  navigator.serviceWorker.register("sw.js").catch((e) => console.warn("SW", e));
+  navigator.serviceWorker.register("sw.js").then((reg) => {
+    // Buscar versión nueva cada vez que la app vuelve a primer plano (una PWA casi nunca «recarga»).
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") reg.update().catch(() => {}); });
+  }).catch((e) => console.warn("SW", e));
   let recargando = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
     if (recargando) return;
-    if (player.P.sonando) { toast("Hay una versión nueva: se aplica la próxima vez que abras la app."); return; }
+    if (player.P.sonando) { toast("Hay una versión nueva: pausá y se actualiza.", 4000); const esperar = setInterval(() => { if (!player.P.sonando) { clearInterval(esperar); location.reload(); } }, 2000); return; }
     recargando = true;
     location.reload();
   });

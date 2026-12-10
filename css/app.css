@@ -120,6 +120,8 @@ button.card { cursor: pointer; }
 .reproductor { position: sticky; top: 52px; z-index: 5; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35); }
 .ahora { font-size: 1.15em; margin: 4px 0; }
 .paso { min-height: 3em; color: var(--acento2); }
+.paso.con-codigo { color: var(--texto); font-size: 0.95em; max-height: 45vh; overflow-y: auto; }
+.paso pre { margin: 8px 0; font-size: 0.85em; }
 .controles { display: flex; gap: 10px; justify-content: center; align-items: center; margin-top: 8px; }
 .controles button {
   background: var(--card2); border: 1px solid var(--borde); color: var(--texto);
