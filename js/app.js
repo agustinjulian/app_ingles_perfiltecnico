@@ -102,7 +102,7 @@ function vHoy() {
   const pend = Object.keys(C.MAZOS).reduce((acc, m) => { const e = C.estadoMazo(m); return acc + e.vencidas + e.nuevasDisp; }, 0);
   const nombresDia = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
 
-  if (S.xp === 0) {
+  if (!S.bienvenidaCerrada) {
     h(`<section class="card bienvenida">
       <h2>¡Bienvenido! 👋</h2>
       <p>Esta app está armada a partir de tu diagnóstico. Cada día te propone qué hacer en el <b>viaje de ida</b>, el <b>de vuelta</b> y <b>en casa</b>.</p>
@@ -112,6 +112,7 @@ function vHoy() {
         <li>En el viaje usá <b>🎧 Audio</b> con auriculares. La pantalla tiene que quedar encendida: usá el modo <b>🌑 pantalla negra</b> para ahorrar batería.</li>
       </ol>
       <p class="sutil">Tu progreso se guarda en este celular. Hacé un backup de vez en cuando (Más → Ajustes).</p>
+      <button class="btn grande secundario" data-act="cerrarBienvenida">Entendido, no mostrar más</button>
     </section>`);
   }
 
@@ -139,6 +140,11 @@ function vHoy() {
 
   if (deferredInstall) h(`<button class="btn grande secundario" data-act="instalar">📲 Instalar la app</button>`);
 
+  acciones.cerrarBienvenida = (el) => {
+    S.bienvenidaCerrada = true;
+    save();
+    el.closest(".bienvenida").remove();
+  };
   acciones.toggle = (el) => {
     const id = el.dataset.id;
     const hecho = toggleBloque(id);
@@ -933,7 +939,7 @@ function vAjustes() {
 }
 
 // ---------------- PWA ----------------
-const VERSION = "1.0.1";
+const VERSION = "1.0.2";
 let deferredInstall = null;
 window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstall = e; });
 

@@ -20,6 +20,7 @@ const DEFAULTS = () => ({
   bloques: {},          // { "2026-12-09": { "ida-mezcla": true } }
   proyecto: {},         // { "p01": { "0": true, "1": true } }
   audioSeg: 0,
+  bienvenidaCerrada: false,
   cfg: {
     rate: 0.95,          // velocidad de la voz en inglés
     pausa: 1,            // multiplicador de pausas para pensar o repetir
