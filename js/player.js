@@ -2,7 +2,7 @@
 // (hablar, esperar, pausa para repetir). Pensado para el viaje: manos libres.
 import * as tts from "./tts.js";
 import { S, save, addXP } from "./store.js";
-import { wordCount } from "./util.js";
+import { wordCount, plain } from "./util.js";
 
 export const P = {
   titulo: "",
@@ -62,6 +62,10 @@ function mediaSession(activo) {
     navigator.mediaSession.setActionHandler("pause", () => pausar());
     navigator.mediaSession.setActionHandler("nexttrack", () => siguiente());
     navigator.mediaSession.setActionHandler("previoustrack", () => anterior());
+    try {
+      navigator.mediaSession.setActionHandler("seekbackward", () => mover(-10000));
+      navigator.mediaSession.setActionHandler("seekforward", () => mover(10000));
+    } catch (e) { /* no soportado */ }
     navigator.mediaSession.playbackState = "playing";
   } else {
     a.pause();
@@ -82,6 +86,12 @@ function arrancarReloj() {
 }
 
 // ---------- Reproducción ----------
+// El programa se "aplana" en segmentos cortos (una oración o una pausa), cada uno con
+// una duración estimada. Así se puede pausar y reanudar en la oración en la que estabas,
+// y mover ±10 s aproximados (la voz se genera en el momento: no hay tiempos exactos).
+
+const MS_POR_LETRA = 68; // ritmo aproximado de la voz a velocidad 1×
+
 async function esperar(ms, tok) {
   const fin = Date.now() + ms;
   while (Date.now() < fin) {
@@ -90,24 +100,77 @@ async function esperar(ms, tok) {
   }
 }
 
-let ultimoTexto = "";
-async function ejecutarPaso(st, tok) {
-  if (tok !== P.token) return;
-  if (st.t === "say") {
-    P.paso = st.mostrar ?? st.text;
-    avisar();
-    ultimoTexto = st.text;
-    await tts.decir(st.text, { lang: st.lang, rate: st.rate, hablante: st.hablante });
-  } else if (st.t === "wait") {
-    P.paso = st.mostrar ?? "";
-    if (st.mostrar != null) avisar();
-    await esperar(st.ms * S.cfg.pausa, tok);
-  } else if (st.t === "shadow") {
-    // pausa para repetir (murmurando) la última frase
-    P.paso = "🗣️ Repetí: " + ultimoTexto;
-    avisar();
-    const ms = (1200 + wordCount(ultimoTexto) * 420 / S.cfg.rate) * S.cfg.pausa;
-    await esperar(ms, tok);
+function oraciones(texto) {
+  const t = plain(texto);
+  const partes = t.match(/[^.!?]+[.!?]+["')\]]*\s*|[^.!?]+$/g) || [t];
+  const out = [];
+  for (const p of partes.map((x) => x.trim()).filter(Boolean)) {
+    // juntar fragmentos muy cortos ("Ok." "Sure.") con el anterior
+    if (out.length && (p.length < 12 || out[out.length - 1].length < 12)) out[out.length - 1] += " " + p;
+    else out.push(p);
+  }
+  return out.length ? out : [t];
+}
+
+function aplanar(items) {
+  const segs = [];
+  let ultimo = "";
+  items.forEach((item, idx) => {
+    for (const st of item.pasos) {
+      if (st.t === "say") {
+        ultimo = st.text;
+        for (const frase of oraciones(st.text)) {
+          const rate = (st.lang === "es" ? 1 : S.cfg.rate) * (st.rate || 1);
+          segs.push({ item: idx, t: "say", text: frase, lang: st.lang, rate: st.rate, hablante: st.hablante, mostrar: st.mostrar ?? frase, dur: frase.length * MS_POR_LETRA / rate + 250 });
+        }
+      } else if (st.t === "wait") {
+        segs.push({ item: idx, t: "wait", mostrar: st.mostrar, dur: st.ms * S.cfg.pausa });
+      } else if (st.t === "shadow") {
+        segs.push({ item: idx, t: "wait", mostrar: "🗣️ Repetí: " + ultimo, dur: (1200 + wordCount(ultimo) * 420 / S.cfg.rate) * S.cfg.pausa });
+      }
+    }
+  });
+  let acc = 0;
+  for (const sg of segs) { sg.inicio = acc; acc += sg.dur; }
+  return { segs, total: acc };
+}
+
+let SEGS = [], TOTAL = 0;
+P.pos = 0;          // segmento actual
+P.offset = 0;       // ms ya transcurridos dentro del segmento (para pausas)
+let segInicio = 0;  // Date.now() en que arrancó el segmento actual (descontando offset)
+
+const segActual = () => SEGS[Math.min(P.pos, SEGS.length - 1)];
+function transcurridoSeg() {
+  const sg = segActual();
+  if (!sg) return 0;
+  const ms = P.sonando ? Date.now() - segInicio : P.offset;
+  return Math.max(0, Math.min(ms, sg.dur));
+}
+export function tiempo() {
+  const sg = segActual();
+  if (!sg) return { actual: 0, total: 0 };
+  const actual = P.pos >= SEGS.length ? TOTAL : sg.inicio + transcurridoSeg();
+  return { actual, total: TOTAL };
+}
+function irASegmento(pos, offset = 0) {
+  P.pos = Math.max(0, Math.min(SEGS.length - 1, pos));
+  const sg = SEGS[P.pos];
+  // en una oración se arranca desde el principio; en una pausa se respeta lo transcurrido
+  P.offset = sg && sg.t === "wait" ? Math.max(0, Math.min(offset, sg.dur - 1)) : 0;
+  P.idx = sg ? sg.item : 0;
+  P.paso = sg ? (sg.mostrar ?? "") : "";
+}
+
+async function ejecutarSegmento(sg, tok) {
+  segInicio = Date.now() - P.offset;
+  P.idx = sg.item;
+  P.paso = sg.mostrar ?? "";
+  avisar();
+  if (sg.t === "say") {
+    await tts.decir(sg.text, { lang: sg.lang, rate: sg.rate, hablante: sg.hablante });
+  } else {
+    await esperar(sg.dur - P.offset, tok);
   }
 }
 
@@ -115,35 +178,35 @@ export function cargar(titulo, items) {
   pausar();
   P.titulo = titulo;
   P.items = items;
-  P.idx = 0;
+  ({ segs: SEGS, total: TOTAL } = aplanar(items));
+  irASegmento(0);
   P.paso = "";
   avisar();
 }
 
 export async function reproducir() {
-  if (!P.items.length || P.sonando) return;
+  if (!SEGS.length || P.sonando) return;
+  if (P.pos >= SEGS.length - 1 && P.paso === "✅ ¡Terminaste!") irASegmento(0);
   P.sonando = true;
   const tok = ++P.token;
   pedirWakeLock();
   mediaSession(true);
   arrancarReloj();
   avisar();
-  while (tok === P.token && P.idx < P.items.length) {
-    const item = P.items[P.idx];
-    if (S.cfg.mediaSession && "mediaSession" in navigator) {
-      navigator.mediaSession.metadata = new MediaMetadata({ title: item.titulo, artist: P.titulo });
+  while (tok === P.token && P.pos < SEGS.length) {
+    const sg = SEGS[P.pos];
+    if (S.cfg.mediaSession && "mediaSession" in navigator && P.items[sg.item]) {
+      navigator.mediaSession.metadata = new MediaMetadata({ title: P.items[sg.item].titulo, artist: P.titulo });
     }
-    avisar();
-    for (const st of item.pasos) {
-      if (tok !== P.token) return;
-      await ejecutarPaso(st, tok);
-    }
+    await ejecutarSegmento(sg, tok);
     if (tok !== P.token) return;
-    item.alTerminar?.();
-    P.idx++;
+    P.offset = 0;
+    P.pos++;
   }
   if (tok === P.token) {
     P.sonando = false;
+    P.pos = SEGS.length - 1;
+    P.offset = SEGS[P.pos]?.dur || 0;
     P.paso = "✅ ¡Terminaste!";
     soltarWakeLock();
     mediaSession(false);
@@ -154,6 +217,10 @@ export async function reproducir() {
 
 export function pausar() {
   if (!P.sonando) { tts.parar(); return; }
+  // guardamos cuánto se escuchó del segmento: al reanudar, una pausa sigue donde estaba
+  // y una oración se repite desde su comienzo (Android no puede pausar a mitad de frase)
+  const sg = segActual();
+  P.offset = sg && sg.t === "wait" ? Math.min(Date.now() - segInicio, sg.dur - 1) : 0;
   P.sonando = false;
   P.token++;
   tts.parar();
@@ -167,14 +234,39 @@ export function alternar() {
   P.sonando ? pausar() : reproducir();
 }
 
-function saltarA(i) {
+function saltar(pos, offset = 0) {
   const estaba = P.sonando;
-  pausar();
-  P.idx = Math.max(0, Math.min(P.items.length - 1, i));
-  P.paso = "";
+  if (estaba) { P.sonando = false; P.token++; tts.parar(); }
+  irASegmento(pos, offset);
   avisar();
   if (estaba) reproducir();
 }
-export const siguiente = () => saltarA(P.idx + 1);
-export const anterior = () => saltarA(P.idx - 1);
-export const repetir = () => saltarA(P.idx);
+
+const primerSegDeItem = (i) => SEGS.findIndex((sg) => sg.item === i);
+
+export function siguiente() {
+  const i = segActual()?.item ?? 0;
+  if (i + 1 >= P.items.length) return;
+  saltar(primerSegDeItem(i + 1));
+}
+
+// ⏮: si ya pasaron más de 3 s de esta parte, vuelve a su comienzo; si no, va a la anterior.
+export function anterior() {
+  const i = segActual()?.item ?? 0;
+  const inicioItem = SEGS[primerSegDeItem(i)]?.inicio ?? 0;
+  const dentro = tiempo().actual - inicioItem;
+  if (dentro > 3000 || i === 0) saltar(primerSegDeItem(i));
+  else saltar(primerSegDeItem(i - 1));
+}
+
+export const repetir = () => saltar(primerSegDeItem(segActual()?.item ?? 0));
+
+// ±10 s (aproximado)
+export function mover(deltaMs) {
+  if (!SEGS.length) return;
+  const destino = Math.max(0, Math.min(TOTAL - 1, tiempo().actual + deltaMs));
+  let pos = SEGS.findIndex((sg) => destino < sg.inicio + sg.dur);
+  if (pos < 0) pos = SEGS.length - 1;
+  // hacia atrás, si caemos en una oración, la escuchamos completa desde su comienzo
+  saltar(pos, destino - SEGS[pos].inicio);
+}

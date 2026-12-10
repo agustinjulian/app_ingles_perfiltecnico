@@ -187,22 +187,36 @@ function vAudio(params) {
     }
     const item = P.items[Math.min(P.idx, P.items.length - 1)];
     el.innerHTML = `
-      <small>${esc(P.titulo)} · ${Math.min(P.idx + 1, P.items.length)}/${P.items.length}</small>
+      <small>${esc(P.titulo)} · parte ${Math.min(P.idx + 1, P.items.length)}/${P.items.length}</small>
       <div class="ahora"><b>${esc(item?.titulo || "")}</b></div>
       <div class="paso">${esc(P.paso || "")}</div>
-      ${barra(P.idx, P.items.length)}
+      <div id="barra-tiempo">${barra(0, 1)}</div>
+      <div class="tiempos"><span id="t-actual">0:00</span><span id="t-total">0:00</span></div>
       <div class="controles">
-        <button data-act="ant" aria-label="Anterior">⏮</button>
+        <button data-act="ant" aria-label="Comienzo de la parte o parte anterior">⏮</button>
+        <button class="salto" data-act="atras10" aria-label="Retroceder 10 segundos">↺<small>10</small></button>
         <button class="play" data-act="play" aria-label="Reproducir o pausar">${P.sonando ? "⏸" : "▶️"}</button>
-        <button data-act="sig" aria-label="Siguiente">⏭</button>
+        <button class="salto" data-act="adelante10" aria-label="Adelantar 10 segundos">↻<small>10</small></button>
+        <button data-act="sig" aria-label="Parte siguiente">⏭</button>
       </div>
       <div class="controles chicos">
-        <button data-act="rep">🔁 Repetir</button>
         <button data-act="negro">🌑 Pantalla negra</button>
       </div>`;
+    pintarTiempo();
+  };
+  const mmss = (ms) => { const t = Math.round(ms / 1000); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); };
+  const pintarTiempo = () => {
+    const a = $("#t-actual"), t = $("#t-total"), b = $("#barra-tiempo");
+    if (!a) return;
+    const { actual, total } = player.tiempo();
+    a.textContent = mmss(actual);
+    t.textContent = "≈ " + mmss(total);
+    b.innerHTML = barra(actual, total);
   };
   pintar();
   alSalir(player.alCambiar(pintar));
+  const relojUI = setInterval(() => { if (player.P.sonando) pintarTiempo(); }, 1000);
+  alSalir(() => clearInterval(relojUI));
 
   acciones.cargar = (el) => {
     const id = el.dataset.p;
@@ -214,7 +228,8 @@ function vAudio(params) {
   acciones.play = () => player.alternar();
   acciones.sig = () => player.siguiente();
   acciones.ant = () => player.anterior();
-  acciones.rep = () => player.repetir();
+  acciones.atras10 = () => player.mover(-10000);
+  acciones.adelante10 = () => player.mover(10000);
   acciones.negro = () => pantallaNegra();
   acciones.rate = (el) => {
     S.cfg.rate = Number(el.dataset.r);
@@ -228,8 +243,9 @@ function pantallaNegra() {
   ov.id = "negro";
   ov.innerHTML = `<div class="zona-salir">mantené apretado para salir</div>
     <div class="zonas"><div data-z="ant">⏮</div><div data-z="play">⏯</div><div data-z="sig">⏭</div></div>
+    <div class="zonas zonas-salto"><div data-z="atras10">↺ 10</div><div data-z="adelante10">10 ↻</div></div>
     <div class="texto-negro"></div>
-    <div class="pista-negro">Mantené apretado: izquierda ⏮ · centro ⏯ · derecha ⏭</div>`;
+    <div class="pista-negro">Mantené apretado cualquier zona para usarla</div>`;
   document.body.appendChild(ov);
   document.documentElement.requestFullscreen?.().catch(() => {});
   const txt = ov.querySelector(".texto-negro");
@@ -264,6 +280,8 @@ function pantallaNegra() {
       else if (objetivo === "play") player.alternar();
       else if (objetivo === "sig") player.siguiente();
       else if (objetivo === "ant") player.anterior();
+      else if (objetivo === "atras10") player.mover(-10000);
+      else if (objetivo === "adelante10") player.mover(10000);
       objetivo = null;
     }, 650);
   };
@@ -939,7 +957,7 @@ function vAjustes() {
 }
 
 // ---------------- PWA ----------------
-const VERSION = "1.0.2";
+const VERSION = "1.1.0";
 let deferredInstall = null;
 window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstall = e; });
 

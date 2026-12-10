@@ -126,6 +126,11 @@ button.card { cursor: pointer; }
   border-radius: 999px; min-width: 56px; min-height: 56px; font-size: 1.4em; cursor: pointer;
 }
 .controles .play { min-width: 76px; min-height: 76px; font-size: 2em; background: var(--acento); border: none; }
+.controles .salto { min-width: 48px; min-height: 48px; font-size: 1.3em; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
+.controles .salto small { font-size: 0.45em; color: var(--texto); }
+.tiempos { display: flex; justify-content: space-between; font-size: 0.8em; color: var(--sutil); font-variant-numeric: tabular-nums; }
+#negro .zonas.zonas-salto { flex: 0.6; grid-template-columns: 1fr 1fr; border-top: 1px solid #111; }
+#negro .zonas.zonas-salto div { font-size: 1.4em; }
 .controles.chicos button { font-size: 0.95em; min-height: 44px; padding: 0 14px; border-radius: 12px; }
 .controles .btn { flex: 1; font-size: 1em; min-height: 56px; border-radius: 12px; }
 .velocidad { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; color: var(--sutil); font-size: 0.9em; }
