@@ -11,6 +11,7 @@ export default [
       ["Sarah", "Got it. I'll ping the infra folks right after this. Anything else? No? Cool, that's it. Thanks, guys!"],
     ],
     vocab: [["let's keep it quick", "que sea rápido"], ["you wanna...?", "¿querés...? (want to, informal)"], ["kick things off", "arrancar, ser el primero en hablar"], ["no blockers", "nada que me frene"], ["wrap up", "terminar"], ["pick up (a ticket)", "tomar una tarea"], ["chase a bug", "perseguir un bug"], ["dig into", "investigar a fondo"], ["..., though", "..., igual / de todos modos"], ["the infra folks", "la gente de infraestructura"], ["got it", "entendido"], ["that's it", "eso es todo"]],
+    tec: [["endpoint", "una URL de la API que hace algo concreto, por ejemplo GET /reports"], ["pagination", "devolver los resultados de a páginas (de a 20, por ejemplo) en vez de todos juntos"], ["CSV export", "descargar datos como archivo CSV, que se abre en Excel"], ["ticket", "una tarea cargada en Jira o similar"], ["cleanup job", "un proceso que corre solo cada tanto y borra o limpia datos viejos"], ["staging server", "servidor de pruebas, una copia de producción donde se prueba antes de publicar"], ["infra folks", "el equipo de infraestructura: servidores, accesos, deploys"]],
     preguntas: [
       { q: "What did Mike finish yesterday?", ops: ["The pagination for the reports endpoint", "The CSV export", "The cleanup job"] },
       { q: "What is blocking Alex?", ops: ["Access to the staging server", "A bug in the file paths", "The CSV export"] },
@@ -28,6 +29,7 @@ export default [
       ["Alex", "I've got some bandwidth. I'll take a look this afternoon and let you know."],
     ],
     vocab: [["heads-up", "aviso"], ["pushed back", "postergado"], ["flaky tests", "tests inestables"], ["circle back", "retomar"], ["sort it out", "resolverlo"], ["EOD", "fin del día"], ["behind a feature flag", "con la funcionalidad apagada por un flag"], ["call it a day", "darlo por terminado"], ["take a stab at", "intentar"], ["flagged", "marcó / señaló"], ["bandwidth", "tiempo disponible"], ["ran into", "se encontró con (un problema)"], ["I'm gonna", "voy a (going to, informal)"], ["ship it", "lanzarlo / deployarlo"], ["take a look", "fijarse / revisar"], ["let you know", "avisarte"]],
+    tec: [["deploy", "publicar una versión nueva en producción"], ["QA", "Quality Assurance: el equipo o la etapa que prueba antes de publicar"], ["flaky tests", "tests automáticos que a veces pasan y a veces fallan sin que cambie el código"], ["feature flag", "un interruptor en la configuración: el código se publica, pero la funcionalidad queda apagada hasta prenderla"], ["ticket", "una tarea cargada en Jira o similar"]],
     preguntas: [
       { q: "When is the deploy now?", ops: ["On Thursday", "Today", "Tomorrow at EOD"] },
       { q: "What's plan B?", ops: ["Release it with the feature turned off by a flag", "Cancel the release", "Rewrite the payment tests"] },
@@ -45,6 +47,7 @@ export default [
       ["Alex", "Great, thanks for the review! I'll push the changes in a bit."],
     ],
     vocab: [["left a few comments", "dejé algunos comentarios"], ["PR (pull request)", "pedido para sumar tu código a la rama principal"], ["nits", "detalles menores"], ["go ahead", "dale / adelante"], ["open to", "expuesto a"], ["good catch", "bien visto"], ["other than that", "aparte de eso"], ["in a bit", "en un rato"], ["switch to", "cambiar a"], ["approve", "aprobar"], ["push the changes", "subir los cambios"]],
+    tec: [["PR (pull request)", "pedido para sumar tus cambios a la rama principal; otro lo revisa antes"], ["service", "la clase de la capa de negocio (en Spring, un @Service)"], ["SQL injection", "ataque donde alguien mete SQL propio en un dato que vos concatenás en la consulta"], ["prepared statement", "consulta con parámetros (?) que el driver completa de forma segura; evita la inyección"], ["approve", "en GitHub/GitLab, dar el OK para que el PR se pueda mergear"]],
     preguntas: [
       { q: "What were most of Lisa's comments?", ops: ["Small details", "Serious bugs", "Questions about tests"] },
       { q: "What's the important problem?", ops: ["The query is open to SQL injection", "The query is slow", "There are no tests"] },
@@ -67,6 +70,7 @@ export default [
       ["Jenna", "That's helpful, thanks. The next step would be a technical interview with one of our engineers. I'll send you an email with some available slots."],
     ],
     vocab: [["How's your day going?", "¿cómo va tu día?"], ["thanks for taking the time", "gracias por tu tiempo"], ["to chat", "charlar"], ["to start off", "para empezar"], ["based in", "radicado en"], ["overlap", "horas en común"], ["ahead", "adelantado (en horario)"], ["salary expectations", "pretensiones salariales"], ["the full package", "el paquete completo (sueldo + beneficios)"], ["slots", "horarios disponibles"], ["fully remote", "100 % remoto"], ["Would that work for you?", "¿te sirve?"], ["in line with the market", "acorde al mercado"], ["the next step", "el próximo paso"]],
+    tec: [["engineering practices", "cómo trabaja el equipo: revisiones de código, tests, CI, documentación"], ["code reviews", "otro dev revisa tu código antes de sumarlo"], ["automated testing", "tests que corren solos (JUnit, por ejemplo), sin probar a mano"], ["scale", "escala: cuántos usuarios o datos maneja el sistema"], ["Eastern Time (ET)", "la hora de Nueva York; Argentina suele estar 1 o 2 horas adelantada"], ["technical interview", "entrevista técnica: preguntas de backend, a veces programar en vivo"]],
     preguntas: [
       { q: "What does the company need regarding the schedule?", ops: ["About four hours of overlap with Eastern Time", "Working at night", "Going to the office twice a week"] },
       { q: "What is Alex looking for in the next role?", ops: ["Good engineering practices and bigger scale", "Only a higher salary", "A management position"] },
@@ -88,6 +92,7 @@ export default [
       ["Alex", "Quick update: the index is in place and response times are back to normal. I'll write up a short post-mortem."],
     ],
     vocab: [["Are you seeing this?", "¿estás viendo esto?"], ["spiked", "se dispararon"], ["did anything go out?", "¿se deployó algo?"], ["full table scan", "recorrer toda la tabla"], ["roll it back", "volver a la versión anterior"], ["composite index", "índice compuesto"], ["to be safe", "por las dudas"], ["keep me posted", "mantenéme al tanto"], ["post-mortem", "análisis posterior al incidente"], ["slow query log", "registro de consultas lentas"], ["in place", "aplicado / ya funcionando"], ["back to normal", "volvieron a la normalidad"], ["quick update", "actualización rápida"]],
+    tec: [["response times", "cuánto tarda la API en responder cada pedido"], ["endpoint", "una URL de la API que hace algo concreto"], ["database CPU", "cuánto procesador está usando la base de datos; al 95 % está saturada"], ["slow query log", "registro de la base con las consultas que tardaron mucho"], ["full table scan", "la base lee la tabla entera fila por fila porque no tiene un índice que la ayude"], ["roll back", "volver a la versión anterior del código"], ["composite index", "índice sobre varias columnas juntas, por ejemplo (camera_id, fecha)"], ["staging", "el entorno de pruebas, una copia de producción"], ["post-mortem", "informe después de un incidente: qué pasó, por qué y cómo evitarlo"]],
     preguntas: [
       { q: "What was the root cause?", ops: ["A new query doing a full table scan", "Too many users", "A network problem"] },
       { q: "How did they fix it?", ops: ["With a composite index", "By rolling back", "By restarting the server"] },
@@ -107,6 +112,7 @@ export default [
       ["Alex", "Sure, I'll have it ready by tomorrow."],
     ],
     vocab: [["I'd push back a bit", "no estaría tan de acuerdo"], ["what if we...", "¿y si...?"], ["right away", "enseguida"], ["a moving part", "una pieza más que puede fallar"], ["fair enough", "es razonable"], ["trade-off", "costo / contra"], ["managed", "administrado (por el proveedor)"], ["write up", "redactar"], ["keep it simple", "mantenerlo simple"], ["in the background", "en segundo plano"], ["have it ready", "tenerlo listo"]],
+    tec: [["process it in the request", "hacer todo el trabajo mientras el cliente espera la respuesta"], ["202 Accepted", "código HTTP que significa «lo recibí, lo proceso después»"], ["queue", "cola de mensajes: guarda tareas pendientes para procesarlas de a una"], ["workers", "procesos aparte que toman mensajes de la cola y hacen el trabajo pesado"], ["in the background", "en segundo plano, sin que el usuario espere"], ["managed queue (SQS)", "cola que administra el proveedor de nube (SQS es la de AWS): no mantenés servidores"], ["infrastructure", "los servidores y servicios que hacen funcionar el sistema"]],
     preguntas: [
       { q: "What did Carlos propose at first?", ops: ["Processing the videos inside the request", "Using Kafka", "Buying more servers"] },
       { q: "Why does Alex disagree?", ops: ["Processing is slow and there are many videos", "The videos are too big to store", "Queues are free"] },

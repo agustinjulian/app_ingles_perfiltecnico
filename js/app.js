@@ -499,7 +499,9 @@ function vDialogo(params, id) {
     const todas = Object.keys(respuestas).length === preguntas.length;
     view.innerHTML = volverA(params, "#/dialogos") + `<h2 class="titulo-seccion">${esc(d.titulo)}</h2>
       <p class="sutil">${esc(d.contexto)}</p>
-      <section class="card vocab-antes"><h3>${ic("book-open")} Antes de escuchar</h3>${d.vocab.map(([en, es]) => `<div class="vocab"><b>${esc(en)}</b> <span>${esc(es)}</span> ${botonVoz(en)}</div>`).join("")}</section>
+      <p class="antes-tit">Antes de escuchar, mirá esto:</p>
+      ${d.tec ? `<details class="card vocab-antes"><summary>${ic("code")} <b>Lo técnico</b> <span class="sutil">${d.tec.length} términos</span></summary>${d.tec.map(([en, es]) => `<div class="vocab"><b>${esc(en)}</b><span>${esc(es)}</span></div>`).join("")}</details>` : ""}
+      <details class="card vocab-antes"><summary>${ic("book-open")} <b>Expresiones</b> <span class="sutil">${d.vocab.length} frases</span></summary>${d.vocab.map(([en, es]) => `<div class="vocab"><b>${esc(en)}</b><span>${esc(es)}</span>${botonVoz(en)}</div>`).join("")}</details>
       <div class="dos">
         <button class="btn" data-act="escuchar">${sonando ? ic("pause") + " Parar" : ic("play") + " Escuchar"}</button>
         <button class="btn secundario" data-act="lento">${ic("timer")} Más lento</button>
@@ -1024,7 +1026,7 @@ function vAjustes() {
 }
 
 // ---------------- PWA ----------------
-const VERSION = "2.1.2";
+const VERSION = "2.1.3";
 let deferredInstall = null;
 window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstall = e; });
 
