@@ -31,6 +31,8 @@ const DEFAULTS = () => ({
     voiceEs: "",
     esPrimero: true,     // conceptos: primero en español, después en inglés
     mediaSession: false, // controles con auriculares (experimental)
+    sonidos: true,       // efectos de sonido en las lecciones
+    metaXP: 30,          // meta diaria de XP
   },
 });
 

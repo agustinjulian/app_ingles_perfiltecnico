@@ -14,9 +14,9 @@ import { shuffle, dayStr } from "./util.js";
 export { FRASES, ERRORES, CONCEPTOS, TEMAS, QUIZ, DIALOGOS, SPEAKING, EJERCICIOS, NIVELES };
 
 export const MAZOS = {
-  frases: { nombre: "Frases de trabajo", icono: "💬", items: FRASES },
-  errores: { nombre: "Errores típicos", icono: "🚫", items: ERRORES },
-  conceptos: { nombre: "Conceptos backend", icono: "⚙️", items: CONCEPTOS },
+  frases: { nombre: "Frases de trabajo", icono: "chat-circle-text", color: "azul", items: FRASES },
+  errores: { nombre: "Errores típicos", icono: "warning-octagon", color: "rosa", items: ERRORES },
+  conceptos: { nombre: "Conceptos backend", icono: "cpu", color: "morado", items: CONCEPTOS },
 };
 
 export const desbloqueado = (x) => x.n <= S.nivel;
@@ -84,7 +84,7 @@ export function audioFrase(f) {
     titulo: f.en,
     pasos: [
       { t: "say", text: f.en, lang: "en" },
-      { t: "wait", ms: 2500, mostrar: "🤔 ¿Qué significa?" },
+      { t: "wait", ms: 2500, mostrar: "¿Qué significa?" },
       { t: "say", text: f.es, lang: "es", mostrar: "🇦🇷 " + f.es },
       { t: "say", text: f.ex, lang: "en", rate: 0.9 },
       { t: "say", text: f.exEs, lang: "es", mostrar: "🇦🇷 " + f.exEs },
@@ -101,8 +101,8 @@ export function audioError(e) {
     titulo: e.bien,
     pasos: [
       { t: "say", text: "¿Cómo se dice: " + e.es + "?", lang: "es", mostrar: "🇦🇷 " + e.es },
-      { t: "wait", ms: 3500, mostrar: "🤔 Pensalo en inglés..." },
-      { t: "say", text: e.bien.split(" / ")[0], lang: "en", rate: 0.9, mostrar: "✅ " + e.bien },
+      { t: "wait", ms: 3500, mostrar: "Pensalo en inglés..." },
+      { t: "say", text: e.bien.split(" / ")[0], lang: "en", rate: 0.9, mostrar: "→ " + e.bien },
       { t: "shadow" },
       { t: "say", text: e.por, lang: "es" },
       { t: "wait", ms: 900 },
@@ -117,8 +117,8 @@ export function audioConcepto(c, esPrimero = S.cfg.esPrimero) {
     pasos.push({ t: "say", text: c.a, lang: "es" });
     pasos.push({ t: "wait", ms: 1500 });
   }
-  pasos.push({ t: "say", text: c.qen, lang: "en", mostrar: "❓ " + c.qen });
-  pasos.push({ t: "wait", ms: esPrimero ? 1500 : 4000, mostrar: "🤔 ..." });
+  pasos.push({ t: "say", text: c.qen, lang: "en", mostrar: c.qen });
+  pasos.push({ t: "wait", ms: esPrimero ? 1500 : 4000, mostrar: "..." });
   pasos.push({ t: "say", text: c.en, lang: "en", rate: 0.92 });
   pasos.push({ t: "wait", ms: 1500 });
   return { titulo: c.qen, pasos };
@@ -135,17 +135,17 @@ export function audioDialogo(d) {
     { t: "say", text: "Preguntas.", lang: "es" },
   ];
   d.preguntas.forEach((p) => {
-    pasos.push({ t: "say", text: p.q, lang: "en", mostrar: "❓ " + p.q });
-    pasos.push({ t: "wait", ms: 4500, mostrar: "🤔 Respondé en voz baja..." });
-    pasos.push({ t: "say", text: p.ops[0], lang: "en", mostrar: "✅ " + p.ops[0] });
+    pasos.push({ t: "say", text: p.q, lang: "en", mostrar: p.q });
+    pasos.push({ t: "wait", ms: 4500, mostrar: "Respondé en voz baja..." });
+    pasos.push({ t: "say", text: p.ops[0], lang: "en", mostrar: "→ " + p.ops[0] });
     pasos.push({ t: "wait", ms: 800 });
   });
   // Expresiones: siempre se explican antes de volver a escucharlo.
   pasos.push({ t: "say", text: "Expresiones del diálogo.", lang: "es" });
   d.vocab.forEach(([en, es]) => {
-    pasos.push({ t: "say", text: en.replace(/\.\.\.|\(.*?\)/g, " "), lang: "en", rate: 0.9, mostrar: "💬 " + en });
+    pasos.push({ t: "say", text: en.replace(/\.\.\.|\(.*?\)/g, " "), lang: "en", rate: 0.9, mostrar: en });
     pasos.push({ t: "wait", ms: 700 });
-    pasos.push({ t: "say", text: es, lang: "es", mostrar: "💬 " + en + " = " + es });
+    pasos.push({ t: "say", text: es, lang: "es", mostrar: en + " = " + es });
     pasos.push({ t: "wait", ms: 700 });
   });
   pasos.push({ t: "say", text: "Ahora, de nuevo, más despacio. Fijate si reconocés las expresiones.", lang: "es" });
@@ -154,11 +154,11 @@ export function audioDialogo(d) {
 }
 
 export const PROGRAMAS = {
-  mezcla: { nombre: "Mezcla del día", icono: "🎲", min: "≈ 30 min", desc: "Frases + errores + un diálogo + conceptos, intercalados." },
-  frases: { nombre: "Frases de trabajo", icono: "💬", min: "≈ 20 min", desc: "Escuchá, adiviná, repetí murmurando (shadowing)." },
-  errores: { nombre: "Errores típicos", icono: "🚫", min: "≈ 10 min", desc: "¿Cómo se dice...? Pensalo y escuchá la versión nativa." },
-  conceptos: { nombre: "Conceptos backend", icono: "⚙️", min: "≈ 30 min", desc: "Primero en español, después en inglés (configurable)." },
-  dialogos: { nombre: "Diálogos de trabajo", icono: "🎭", min: "≈ 20 min", desc: "Standups, Slack, code reviews, entrevistas. Con preguntas." },
+  mezcla: { nombre: "Mezcla del día", icono: "squares-four", color: "morado", min: "≈ 30 min", desc: "Frases + errores + un diálogo + conceptos, intercalados." },
+  frases: { nombre: "Frases de trabajo", icono: "chat-circle-text", color: "azul", min: "≈ 20 min", desc: "Escuchá, adiviná, repetí murmurando (shadowing)." },
+  errores: { nombre: "Errores típicos", icono: "warning-octagon", color: "rosa", min: "≈ 10 min", desc: "¿Cómo se dice...? Pensalo y escuchá la versión nativa." },
+  conceptos: { nombre: "Conceptos backend", icono: "cpu", color: "verde", min: "≈ 30 min", desc: "Primero en español, después en inglés (configurable)." },
+  dialogos: { nombre: "Diálogos de trabajo", icono: "chats", color: "oro", min: "≈ 20 min", desc: "Standups, Slack, code reviews, entrevistas. Con preguntas." },
 };
 
 export function armarPrograma(id) {
@@ -304,12 +304,12 @@ export function puntosFlojos() {
   }
   for (const [k, ejs] of porConcepto) {
     const t = tarjeta(k);
-    out.push({ icono: "🧪", titulo: t ? t.x.q : ejs[0].titulo, detalle: `${ejs.length} ejercicio${ejs.length > 1 ? "s" : ""} SQL con ayuda: ${ejs.map((e) => e.titulo).join(", ")}`, ver: t ? [k] : [], peso: 10 + ejs.length });
+    out.push({ icono: "database", titulo: t ? t.x.q : ejs[0].titulo, detalle: `${ejs.length} ejercicio${ejs.length > 1 ? "s" : ""} SQL con ayuda: ${ejs.map((e) => e.titulo).join(", ")}`, ver: t ? [k] : [], peso: 10 + ejs.length });
   }
   for (const q of QUIZ) {
     const r = S.quiz[q.id];
     if (!r || !r.mal || (r.ok > r.mal && !S.quizRep[q.id])) continue;
-    out.push({ icono: "❓", titulo: q.q.replace(/\*\*|`/g, ""), detalle: `Quiz: fallada ${r.mal} vez${r.mal > 1 ? "es" : ""}`, ver: ayudaQuiz(q), exp: q.exp, correcta: q.ops[0], peso: 5 + r.mal });
+    out.push({ icono: "question", titulo: q.q.replace(/\*\*|`/g, ""), detalle: `Quiz: fallada ${r.mal} vez${r.mal > 1 ? "es" : ""}`, ver: ayudaQuiz(q), exp: q.exp, correcta: q.ops[0], peso: 5 + r.mal });
   }
   for (const [id, s] of Object.entries(S.srs)) {
     const t = tarjeta(id);
@@ -318,3 +318,78 @@ export function puntosFlojos() {
   }
   return out.sort((a, b) => b.peso - a.peso);
 }
+
+// ---------- Camino de lecciones ----------
+// Cada nivel es un camino de nodos: lecciones (frases, conceptos, errores), ejercicios SQL
+// (justo después de la lección que enseña lo que necesitan), diálogos, speaking y el jefe al final.
+const TAM = { frases: 5, errores: 4, conceptos: 3 };
+const cacheCamino = {};
+const resumir = (s, n = 60) => (s.length > n ? s.slice(0, n - 1).trim() + "…" : s);
+
+export function camino(n) {
+  if (cacheCamino[n]) return cacheCamino[n];
+  const trozos = (mazo) => {
+    const it = MAZOS[mazo].items.filter((x) => x.n === n);
+    const out = [];
+    for (let i = 0; i < it.length; i += TAM[mazo]) out.push(it.slice(i, i + TAM[mazo]));
+    return out;
+  };
+  const T = { frases: trozos("frases"), conceptos: trozos("conceptos"), errores: trozos("errores") };
+  const sqlPend = EJERCICIOS.filter((e) => e.n === n);
+  const dlg = DIALOGOS.filter((d) => d.n === n), spk = SPEAKING.filter((s) => s.n === n);
+  const nodos = [], aprendidos = new Set(), listos = [];
+  const num = { frases: 0, conceptos: 0, errores: 0 };
+  let lecciones = 0;
+  const sabe = (k) => aprendidos.has(k) || !TODAS.has(k) || TODAS.get(k).x.n < n;
+  const max = Math.max(...Object.values(T).map((t) => t.length));
+  for (let i = 0; i < max; i++) {
+    for (const mazo of ["frases", "conceptos", "errores"]) {
+      const t = T[mazo][i];
+      if (!t) continue;
+      num[mazo]++;
+      lecciones++;
+      const titulo = mazo === "frases" ? `Frases de trabajo ${num.frases}` : mazo === "errores" ? `Errores típicos ${num.errores}` : TEMAS[t[0].tema] || "Conceptos";
+      const sub = mazo === "frases" ? t.map((x) => x.en).join(" · ") : mazo === "errores" ? t.map((x) => x.es).join(" · ") : t.map((x) => x.q).join(" · ");
+      nodos.push({ id: `n${n}-${mazo}-${num[mazo]}`, tipo: "leccion", mazo, items: t.map((x) => x.id), titulo, sub: resumir(sub, 90) });
+      if (mazo === "conceptos") {
+        t.forEach((x) => aprendidos.add(x.id));
+        for (const e of [...sqlPend]) if ((AYUDA_SQL[e.id] || []).every(sabe)) { listos.push(e); sqlPend.splice(sqlPend.indexOf(e), 1); }
+      }
+      for (let k = 0; k < 2 && listos.length; k++) { const e = listos.shift(); nodos.push({ id: `n${n}-${e.id}`, tipo: "sql", ref: e.id, titulo: e.titulo, sub: resumir(e.enunciado.split("\n")[0], 90) }); }
+      if (lecciones % 4 === 0 && dlg.length) { const d = dlg.shift(); nodos.push({ id: `n${n}-${d.id}`, tipo: "dialogo", ref: d.id, titulo: d.titulo, sub: d.contexto }); }
+      if (lecciones % 6 === 0 && spk.length) { const s = spk.shift(); nodos.push({ id: `n${n}-${s.id}`, tipo: "speaking", ref: s.id, titulo: s.titulo, sub: resumir(s.prompt, 90) }); }
+    }
+  }
+  for (const e of [...listos, ...sqlPend]) nodos.push({ id: `n${n}-${e.id}`, tipo: "sql", ref: e.id, titulo: e.titulo, sub: resumir(e.enunciado.split("\n")[0], 90) });
+  for (const d of dlg) nodos.push({ id: `n${n}-${d.id}`, tipo: "dialogo", ref: d.id, titulo: d.titulo, sub: d.contexto });
+  for (const s of spk) nodos.push({ id: `n${n}-${s.id}`, tipo: "speaking", ref: s.id, titulo: s.titulo, sub: resumir(s.prompt, 90) });
+  nodos.push({ id: `n${n}-jefe`, tipo: "jefe", n, titulo: `Jefe del nivel ${n}`, sub: "Ganale para pasar al nivel siguiente" });
+  return (cacheCamino[n] = nodos);
+}
+
+// Estado de un nodo: { hecho, progreso (0..1), repasar }
+export function estadoNodo(nodo) {
+  switch (nodo.tipo) {
+    case "leccion": {
+      const v = nodo.items.filter((id) => vista(id)).length;
+      return { hecho: v === nodo.items.length, progreso: v / nodo.items.length };
+    }
+    case "sql": { const e = sqlEstado(nodo.ref); return { hecho: !!e, progreso: e ? 1 : 0, repasar: e === "repasar" }; }
+    case "dialogo": return { hecho: !!S.dialogos[nodo.ref], progreso: S.dialogos[nodo.ref] ? 1 : 0 };
+    case "speaking": { const h = S.speak.some((r) => r.id === nodo.ref); return { hecho: h, progreso: h ? 1 : 0 }; }
+    case "jefe": return { hecho: !!S.jefes[nodo.n] || S.nivel > nodo.n, progreso: 0 };
+  }
+  return { hecho: false, progreso: 0 };
+}
+
+export function nodoActual(n = S.nivel) {
+  return camino(n).find((x) => !estadoNodo(x).hecho) || null;
+}
+export const buscarNodo = (id) => { for (let n = 1; n <= 6; n++) { const x = camino(n).find((y) => y.id === id); if (x) return x; } return null; };
+
+// Preguntas del quiz que practican una tarjeta (al revés de AYUDA_QUIZ).
+export const quizDe = (id) => QUIZ.filter((q) => ayudaQuiz(q)[0] === id);
+
+// Tarjetas vencidas de todos los mazos, la más atrasada primero.
+export const vencidasTodas = () => [...TODAS.values()].filter(({ x }) => desbloqueado(x) && vence(x.id)).sort((a, b) => S.srs[a.x.id].due - S.srs[b.x.id].due);
+export const quizParaRepasar = () => QUIZ.filter((x) => desbloqueado(x) && S.quizRep[x.id] && S.quizRep[x.id] <= Date.now());

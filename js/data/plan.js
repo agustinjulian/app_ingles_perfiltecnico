@@ -24,34 +24,34 @@ export const NIVELES = [
 // Rutina por tipo de día. href = a dónde lleva el botón.
 export const RUTINA = {
   semana: [
-    { id: "ida", titulo: "🚆 Viaje de ida · 2 h", nota: "Energía alta: lo más exigente va acá.", items: [
-      { id: "ida-mezcla", txt: "🎧 Mezcla del día", min: 30, href: "#/audio?p=mezcla" },
-      { id: "ida-tarjetas", txt: "👆 Tarjetas (repaso del día)", min: 20, href: "#/practicar" },
-      { id: "ida-dialogos", txt: "🎧 Diálogos (listening)", min: 20, href: "#/audio?p=dialogos" },
-      { id: "ida-libre", txt: "🎙️ Podcast en inglés, sin presión", min: 50, href: "#/mas/recursos" },
+    { id: "ida", titulo: "Viaje de ida · 2 h", nota: "Energía alta: lo más exigente va acá.", items: [
+      { id: "ida-mezcla", txt: "Mezcla del día", min: 30, href: "#/audio?p=mezcla" },
+      { id: "ida-tarjetas", txt: "Tarjetas (repaso del día)", min: 20, href: "#/practicar" },
+      { id: "ida-dialogos", txt: "Diálogos (listening)", min: 20, href: "#/audio?p=dialogos" },
+      { id: "ida-libre", txt: "Podcast en inglés, sin presión", min: 50, href: "#/mas/recursos" },
     ] },
-    { id: "vuelta", titulo: "🏠 Viaje de vuelta · 2 h", nota: "Cansado: más audio, menos pantalla.", items: [
-      { id: "vuelta-conceptos", txt: "🎧 Conceptos backend (ES → EN)", min: 30, href: "#/audio?p=conceptos" },
-      { id: "vuelta-quiz", txt: "👆 Quiz rápido", min: 10, href: "#/quiz" },
-      { id: "vuelta-frases", txt: "🎧 Frases de trabajo (murmurá en voz baja)", min: 20, href: "#/audio?p=frases" },
-      { id: "vuelta-libre", txt: "🎵 Descanso o podcast libre", min: 60, href: "#/mas/recursos" },
+    { id: "vuelta", titulo: "Viaje de vuelta · 2 h", nota: "Cansado: más audio, menos pantalla.", items: [
+      { id: "vuelta-conceptos", txt: "Conceptos backend (ES → EN)", min: 30, href: "#/audio?p=conceptos" },
+      { id: "vuelta-quiz", txt: "Quiz rápido", min: 10, href: "#/quiz" },
+      { id: "vuelta-frases", txt: "Frases de trabajo (murmurá en voz baja)", min: 20, href: "#/audio?p=frases" },
+      { id: "vuelta-libre", txt: "Descanso o podcast libre", min: 60, href: "#/mas/recursos" },
     ] },
-    { id: "casa", titulo: "💻 En casa · 1 h", nota: "Lo que necesita teclado y voz.", items: [
-      { id: "casa-sql", txt: "🧪 Laboratorio SQL", min: 35, href: "#/sql" },
-      { id: "casa-speaking", txt: "🗣️ Speaking (en voz alta)", min: 25, href: "#/speaking" },
+    { id: "casa", titulo: "En casa · 1 h", nota: "Lo que necesita teclado y voz.", items: [
+      { id: "casa-sql", txt: "Laboratorio SQL", min: 35, href: "#/sql" },
+      { id: "casa-speaking", txt: "Speaking (en voz alta)", min: 25, href: "#/speaking" },
     ] },
   ],
   sabado: [
-    { id: "sab", titulo: "🛠️ Sábado · Proyecto portfolio", nota: "Lo que más pesa en tu CV.", items: [
-      { id: "sab-proyecto", txt: "🛠️ Proyecto portfolio (la tarea de la semana)", min: 180, href: "#/mas/proyecto" },
-      { id: "sab-jefe", txt: "👑 Desafiar al jefe del nivel (si estás listo)", min: 15, href: "#/jefe" },
+    { id: "sab", titulo: "Sábado · Proyecto portfolio", nota: "Lo que más pesa en tu CV.", items: [
+      { id: "sab-proyecto", txt: "Proyecto portfolio (la tarea de la semana)", min: 180, href: "#/mas/proyecto" },
+      { id: "sab-jefe", txt: "Desafiar al jefe del nivel (si estás listo)", min: 15, href: "#/jefe" },
     ] },
   ],
   domingo: [
-    { id: "dom", titulo: "☀️ Domingo · Cerrar la semana", nota: "Más liviano. Descansar también es parte del plan.", items: [
-      { id: "dom-proyecto", txt: "🛠️ Proyecto portfolio (terminar y hacer push)", min: 120, href: "#/mas/proyecto" },
-      { id: "dom-speaking", txt: "🗣️ Simulacro: 3 prompts de speaking seguidos", min: 20, href: "#/speaking" },
-      { id: "dom-tarjetas", txt: "👆 Repaso de tarjetas", min: 15, href: "#/practicar" },
+    { id: "dom", titulo: "Domingo · Cerrar la semana", nota: "Más liviano. Descansar también es parte del plan.", items: [
+      { id: "dom-proyecto", txt: "Proyecto portfolio (terminar y hacer push)", min: 120, href: "#/mas/proyecto" },
+      { id: "dom-speaking", txt: "Simulacro: 3 prompts de speaking seguidos", min: 20, href: "#/speaking" },
+      { id: "dom-tarjetas", txt: "Repaso de tarjetas", min: 15, href: "#/practicar" },
     ] },
   ],
 };
