@@ -110,11 +110,24 @@ export function audioError(e) {
   };
 }
 
+// La explicación línea a línea (en inglés, con código) se lee en pantalla, no en el audio en español.
+function sinLineaALinea(a) {
+  const out = [];
+  let dentro = false;
+  for (const l of a.replace(/```[\s\S]*?```/g, "").split("\n")) {
+    if (l.startsWith("**Line by line:**")) { dentro = true; continue; }
+    if (dentro && (l === "" || l.startsWith("`") || l.startsWith("→") || l.startsWith("**Result:**"))) continue;
+    dentro = false;
+    out.push(l);
+  }
+  return out.join("\n");
+}
+
 export function audioConcepto(c, esPrimero = S.cfg.esPrimero) {
   const pasos = [];
   if (esPrimero) {
     pasos.push({ t: "say", text: c.q, lang: "es", mostrar: "🇦🇷 " + c.q });
-    pasos.push({ t: "say", text: c.a, lang: "es" });
+    pasos.push({ t: "say", text: sinLineaALinea(c.a), lang: "es" });
     pasos.push({ t: "wait", ms: 1500 });
   }
   pasos.push({ t: "say", text: c.qen, lang: "en", mostrar: c.qen });
