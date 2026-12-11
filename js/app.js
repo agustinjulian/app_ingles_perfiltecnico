@@ -164,7 +164,7 @@ function vHoy() {
     }
     const est = C.estadoNodo(nd);
     const esActual = nd === actual;
-    const bloq = !est.hecho && !esActual;
+    const bloq = !est.hecho && !esActual && !(est.progreso > 0); // lo empezado (aunque sea por otro lado) queda abierto
     const x = Math.round(Math.sin(k * 0.85) * 72);
     const icono = ICONO_NODO[nd.tipo === "leccion" ? nd.mazo : nd.tipo];
     const anillo = nd.tipo === "leccion" && est.progreso > 0 && !est.hecho ? `<svg class="nodo-anillo" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" pathLength="100" stroke-dasharray="${est.progreso * 100} 100"/></svg>` : "";
@@ -758,12 +758,18 @@ function vSql(params, id) {
   const hoy = dayStr();
   const repite = C.sqlEstado(e.id) === "repasar" && S.sql[e.id].fecha !== hoy;
   if (repite) guardarBorrador(e.id, "");
+  // Si ya lo resolviste, el editor arranca vacío (para practicar de memoria); tu última respuesta queda a un toque.
+  const resuelto = !!S.sql[e.id]?.ok;
+  const anterior = leerBorradores()[e.id] || "";
+  const hoyConAyuda = C.sqlEstado(e.id) === "repasar" && S.sql[e.id].fecha === hoy;
   const limpio = () => C.sqlEstado(e.id) === "limpio";
   const ayuda = () => ayudaHTML(C.ayudaSql(e.id));
   h(volverA(params, "#/sql") + `<h2 class="titulo-seccion">${esc(e.titulo)}</h2>
     <section class="card"><p>${fmt(e.enunciado)}</p>${esquemaHTML()}</section>
     ${repite ? `<section class="card aviso">${ic("arrows-clockwise")} <b>Repaso:</b> lo resolviste con ayuda otro día. Hacelo de nuevo de memoria, sin pista ni solución, para que cuente para el jefe.</section>` : ""}
-    ${editorHTML("ed", leerBorradores()[e.id])}
+    ${hoyConAyuda ? `<section class="card aviso">${ic("clock")} Hoy lo resolviste con ayuda. Desde mañana te va a tocar hacerlo de memoria para que cuente para el jefe. Si querés, practicalo igual.</section>` : ""}
+    ${editorHTML("ed", resuelto ? "" : anterior)}
+    ${resuelto && anterior.trim() ? `<button class="btn-link" data-act="anterior">${ic("arrow-counter-clockwise")} Ver mi última respuesta</button>` : ""}
     <div class="botonera">
       <button class="btn grande" data-act="correr">${ic("play")} Ejecutar y corregir</button>
     </div>
@@ -776,6 +782,7 @@ function vSql(params, id) {
   accionTeclas("ed");
   const ed = $("#ed");
   ed.addEventListener("input", () => guardarBorrador(e.id, ed.value));
+  acciones.anterior = (el) => { ed.value = anterior; el.remove(); };
   const salida = $("#salida");
 
   acciones.correr = async () => {
@@ -1027,7 +1034,7 @@ function vAjustes() {
 }
 
 // ---------------- PWA ----------------
-const VERSION = "2.0.1";
+const VERSION = "2.0.2";
 let deferredInstall = null;
 window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstall = e; });
 

@@ -541,3 +541,7 @@ label.btn { display: flex; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* enlace chico debajo del editor SQL */
+.btn-link { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; color: var(--sutil); font: inherit; font-weight: 700; padding: 8px 2px; margin-top: 4px; cursor: pointer; }
+.btn-link .ic { width: 18px; height: 18px; }
