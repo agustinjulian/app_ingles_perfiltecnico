@@ -547,3 +547,8 @@ label.btn { display: flex; }
 .btn-link .ic { width: 18px; height: 18px; }
 
 [hidden] { display: none !important; }
+
+.vocab-antes h3 { display: flex; align-items: center; gap: 8px; margin-top: 0; }
+.vocab-antes h3 .ic { width: 20px; height: 20px; color: var(--sutil); }
+.vocab-antes .vocab { padding: 6px 0; }
+.vocab-antes .btn-voz { transform: scale(.8); }

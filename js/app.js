@@ -499,8 +499,9 @@ function vDialogo(params, id) {
     const todas = Object.keys(respuestas).length === preguntas.length;
     view.innerHTML = volverA(params, "#/dialogos") + `<h2 class="titulo-seccion">${esc(d.titulo)}</h2>
       <p class="sutil">${esc(d.contexto)}</p>
-      <div class="controles">
-        <button class="btn grande" data-act="escuchar">${sonando ? ic("pause") + " Parar" : ic("play") + " Escuchar"}</button>
+      <section class="card vocab-antes"><h3>${ic("book-open")} Antes de escuchar</h3>${d.vocab.map(([en, es]) => `<div class="vocab"><b>${esc(en)}</b> <span>${esc(es)}</span> ${botonVoz(en)}</div>`).join("")}</section>
+      <div class="dos">
+        <button class="btn" data-act="escuchar">${sonando ? ic("pause") + " Parar" : ic("play") + " Escuchar"}</button>
         <button class="btn secundario" data-act="lento">${ic("timer")} Más lento</button>
       </div>
       <h3>Preguntas</h3>
@@ -510,10 +511,9 @@ function vDialogo(params, id) {
           const cls = r != null ? (o.ok ? "ok" : r === k ? "mal" : "") : "";
           return `<button class="opcion ${cls}" data-act="resp" data-q="${qi}" data-k="${k}" ${r != null ? "disabled" : ""}>${esc(o.t)}</button>`;
         }).join("")}</div></section>`).join("")}
-      <button class="btn secundario" data-act="texto">${verTexto ? "Ocultar texto" : ic("book-open") + " Mostrar texto y vocabulario"}</button>
+      <button class="btn secundario" data-act="texto">${verTexto ? "Ocultar texto" : ic("book-open") + " Mostrar el texto"}</button>
       ${verTexto || todas ? `<section class="card guion">${d.lineas.map(([q, t]) => `<p class="linea" data-act="voz" data-lang="en" data-txt="${esc(t)}"><b>${esc(q)}:</b> ${esc(t)}</p>`).join("")}
-        <p class="sutil">Tocá una línea para escucharla.</p></section>
-        <section class="card"><h3>Vocabulario</h3>${d.vocab.map(([en, es]) => `<div class="vocab"><b>${esc(en)}</b> <span>${esc(es)}</span> ${botonVoz(en)}</div>`).join("")}</section>` : ""}
+        <p class="sutil">Tocá una línea para escucharla.</p></section>` : ""}
       ${todas && enSeguir ? botonSeguir : ""}`;
   };
 
@@ -1024,7 +1024,7 @@ function vAjustes() {
 }
 
 // ---------------- PWA ----------------
-const VERSION = "2.1.1";
+const VERSION = "2.1.2";
 let deferredInstall = null;
 window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstall = e; });
 
