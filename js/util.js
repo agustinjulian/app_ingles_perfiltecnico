@@ -13,7 +13,7 @@ export function fmt(s) {
   h = h.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
   return h
     .split(/(<pre>[\s\S]*?<\/pre>)/)
-    .map((p) => (p.startsWith("<pre>") ? p : p.replace(/\n/g, "<br>")))
+    .map((p, i) => (p.startsWith("<pre>") ? p : (i > 0 ? p.replace(/^\n/, "") : p).replace(/\n/g, "<br>"))) // sin salto extra después de un bloque de código
     .join("");
 }
 
