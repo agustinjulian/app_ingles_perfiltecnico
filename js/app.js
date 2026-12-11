@@ -128,9 +128,7 @@ function vHoy() {
   const niv = nivelActual();
   const meta = S.cfg.metaXP || 30, hoy = xpHoy(), racha = rachaActual();
   const actual = C.nodoActual();
-  const venc = C.vencidasTodas().length + C.quizParaRepasar().length;
   const sqlRep = C.EJERCICIOS.filter((x) => C.desbloqueado(x) && C.sqlEstado(x.id) === "repasar" && S.sql[x.id].fecha !== dayStr());
-  const flojos = C.puntosFlojos();
   const saludo = hoy >= meta ? "¡Meta de hoy cumplida!" : racha ? `¡${racha} día${racha > 1 ? "s" : ""} de racha!` : "¡Arranquemos!";
   const recien = sessionStorage.getItem("recien");
   sessionStorage.removeItem("recien");
@@ -144,13 +142,7 @@ function vHoy() {
       </div>
     </section>
     ${actual ? `<a class="btn grande empezar" href="${hrefNodo(actual)}"><span>${ic("play")} ${verboNodo(actual, false)}</span><small>${esc(actual.titulo)}</small></a>` : ""}
-    <div class="dos">
-      <a class="btn secundario" href="#/leccion?repaso=1">${ic("arrows-clockwise")} Repaso${venc ? ` <span class="pill">${venc}</span>` : ""}</a>
-      <a class="btn secundario" href="#/audio?p=mezcla">${ic("headphones")} Audio</a>
-    </div>
     ${sqlRep.length ? fila(`#/sql/${sqlRep[0].id}?seguir=1`, "database", "oro", `${sqlRep.length} ejercicio${sqlRep.length > 1 ? "s" : ""} SQL para repetir`, "Sin pista ni solución, para que cuenten para el jefe") : ""}
-    ${flojos.length ? `<details class="card flojos-hoy"><summary><span class="ico-c rosa">${ic("target")}</span><span class="fila-txt"><b>Tus puntos flojos</b><span class="sutil">${flojos.length} tema${flojos.length > 1 ? "s" : ""} para reforzar · tocá para ver</span></span></summary>${flojosHTML(flojos.slice(0, 5))}
-      <a class="btn secundario" href="#/leccion?repaso=1">${ic("barbell")} Practicarlos ahora</a></details>` : ""}
     <div class="camino" id="camino"></div>`);
 
   const cam = $("#camino");
@@ -170,7 +162,7 @@ function vHoy() {
     const anillo = nd.tipo === "leccion" && est.progreso > 0 && !est.hecho ? `<svg class="nodo-anillo" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" pathLength="100" stroke-dasharray="${est.progreso * 100} 100"/></svg>` : "";
     const clases = ["nodo", `t-${nd.tipo === "leccion" ? nd.mazo : nd.tipo}`, est.hecho ? "hecho" : "", esActual ? "actual" : "", bloq ? "bloq" : "", est.repasar ? "repasar" : "", recien === nd.id ? "recien" : ""].join(" ");
     html += `<div class="nodo-fila" style="--x:${x}px">
-      ${esActual ? `<div class="nodo-globo">${recien ? "¡Desbloqueado!" : "Empezar"}</div>` : ""}
+      ${esActual && recien ? `<div class="nodo-globo">¡Desbloqueado!</div>` : ""}
       <button class="${clases}" data-act="nodo" data-id="${nd.id}" aria-label="${esc(nd.titulo)}">${anillo}${ic(bloq ? "lock-simple" : est.hecho && nd.tipo !== "jefe" ? "check" : icono)}</button>
     </div>`;
   });
@@ -1034,7 +1026,7 @@ function vAjustes() {
 }
 
 // ---------------- PWA ----------------
-const VERSION = "2.0.2";
+const VERSION = "2.1.0";
 let deferredInstall = null;
 window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstall = e; });
 
