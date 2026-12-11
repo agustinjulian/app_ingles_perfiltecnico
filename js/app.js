@@ -1026,7 +1026,7 @@ function vAjustes() {
 }
 
 // ---------------- PWA ----------------
-const VERSION = "2.1.3";
+const VERSION = "2.1.4";
 let deferredInstall = null;
 window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstall = e; });
 
