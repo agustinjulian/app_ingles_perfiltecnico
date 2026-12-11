@@ -413,7 +413,7 @@ a.card:active, button.card:active { transform: translateY(3px); box-shadow: 0 1p
 .controles .salto .ic { width: 20px; height: 20px; }
 .controles .salto small { font-size: 0.65em; color: var(--texto); font-weight: 800; }
 .tiempos { display: flex; justify-content: space-between; font-size: 0.8em; color: var(--sutil); font-variant-numeric: tabular-nums; font-weight: 700; }
-.controles.chicos button { width: auto; height: auto; font-size: 0.95em; min-height: 44px; padding: 0 16px; border-radius: 14px; display: inline-flex; gap: 8px; font-weight: 800; }
+.controles.chicos button { width: auto; height: auto; font-size: 0.95em; min-height: 44px; padding: 0 16px; border-radius: 14px; display: inline-flex; align-items: center; gap: 8px; font-weight: 800; white-space: nowrap; }
 .controles .btn { flex: 1; font-size: 1em; min-height: 56px; border-radius: 16px; }
 .velocidad { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; color: var(--sutil); font-size: 0.9em; font-weight: 700; }
 .nota { margin-top: 14px; }
@@ -545,3 +545,5 @@ label.btn { display: flex; }
 /* enlace chico debajo del editor SQL */
 .btn-link { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; color: var(--sutil); font: inherit; font-weight: 700; padding: 8px 2px; margin-top: 4px; cursor: pointer; }
 .btn-link .ic { width: 18px; height: 18px; }
+
+[hidden] { display: none !important; }

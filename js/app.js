@@ -235,10 +235,6 @@ function vAudio(params) {
   }
 
   h(`<section id="reproductor" class="card reproductor"></section>
-  <div class="velocidad">
-    <span>Velocidad del inglés:</span>
-    ${[0.75, 0.9, 1, 1.15, 1.3].map((r) => `<button class="chip ${Math.abs(S.cfg.rate - r) < 0.01 ? "activo" : ""}" data-act="rate" data-r="${r}">${r}×</button>`).join("")}
-  </div>
   <h2 class="titulo-seccion">Programas</h2>
   ${Object.entries(C.PROGRAMAS).map(([id, p]) => `<button class="card programa" data-act="cargar" data-p="${id}">
       <span class="ico-c ${p.color}">${ic(p.icono)}</span>
@@ -250,10 +246,8 @@ function vAudio(params) {
     const P = player.P;
     const el = $("#reproductor");
     if (!el) return;
-    if (!P.items.length) {
-      el.innerHTML = `<p class="sutil">Elegí un programa de abajo para empezar.</p>`;
-      return;
-    }
+    el.hidden = !P.items.length; // sin programa cargado no hay reproductor: solo la lista
+    if (!P.items.length) return;
     const item = P.items[Math.min(P.idx, P.items.length - 1)];
     el.innerHTML = `
       <small>${esc(P.titulo)} · parte ${Math.min(P.idx + 1, P.items.length)}/${P.items.length}</small>
@@ -270,6 +264,7 @@ function vAudio(params) {
       </div>
       <div class="controles chicos">
         <button data-act="negro">${ic("moon")} Pantalla negra</button>
+        <button data-act="vel" aria-label="Velocidad del inglés">${ic("timer")} ${S.cfg.rate}×</button>
       </div>`;
     pintarTiempo();
   };
@@ -300,10 +295,13 @@ function vAudio(params) {
   acciones.atras10 = () => player.mover(-10000);
   acciones.adelante10 = () => player.mover(10000);
   acciones.negro = () => pantallaNegra();
-  acciones.rate = (el) => {
-    S.cfg.rate = Number(el.dataset.r);
+  // Un solo botón que va pasando por las velocidades.
+  acciones.vel = (el) => {
+    const V = [0.75, 0.9, 1, 1.15, 1.3];
+    const i = V.findIndex((r) => Math.abs(S.cfg.rate - r) < 0.01);
+    S.cfg.rate = V[(i + 1) % V.length];
     save();
-    $$(".velocidad .chip").forEach((c) => c.classList.toggle("activo", c === el));
+    el.innerHTML = `${ic("timer")} ${S.cfg.rate}×`;
     if (player.P.sonando) player.aplicarVelocidad();
     else tts.decir("This is the new speed.", { lang: "en" });
   };
@@ -1026,7 +1024,7 @@ function vAjustes() {
 }
 
 // ---------------- PWA ----------------
-const VERSION = "2.1.0";
+const VERSION = "2.1.1";
 let deferredInstall = null;
 window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstall = e; });
 
