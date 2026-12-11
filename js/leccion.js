@@ -117,7 +117,7 @@ export function leccionNodo(nodo) {
     ...nuevos.map((t) => ejercicioPara(t, 1)),
     ...conocidos.map((t) => ejercicioPara(t, 2)),
     ...repasos(4, new Set(nodo.items)),
-    ...C.quizParaRepasar().slice(0, 2).map(ejQuiz),
+    ...C.quizParaRepasar().filter(C.quizEnsenado).slice(0, 2).map(ejQuiz),
   ];
   ej.push(...shuffle(mezcla));
   const p = pares(items);
@@ -127,19 +127,28 @@ export function leccionNodo(nodo) {
 
 // Repaso: lo vencido, lo que fallaste y tus puntos flojos.
 export function leccionRepaso() {
-  const ej = [...repasos(8), ...C.quizParaRepasar().slice(0, 3).map(ejQuiz)];
-  const ya = new Set(ej.map((e) => e.id).filter(Boolean));
+  // Grupos que no se separan al mezclar: lo que todavía no viste va primero explicado y después preguntado.
+  const grupos = repasos(8).map((e) => [e]);
+  const ya = new Set(grupos.map(([e]) => e.id));
+  let nuevosAca = 0; // como mucho 3 temas nuevos por repaso, para que no se vuelva una clase
+  const ensenar = (t) => { if (vista(t.x.id)) return []; nuevosAca++; return [intro(t), ejercicioPara(t, 0)]; };
+  for (const q of C.quizParaRepasar().slice(0, 3)) {
+    const t = C.tarjetaDeQuiz(q);
+    if (!t || (!vista(t.x.id) && !ya.has(t.x.id) && nuevosAca >= 3)) continue;
+    grupos.push([...(ya.has(t.x.id) ? [] : ensenar(t)), ejQuiz(q)]);
+    ya.add(t.x.id);
+  }
   for (const f of C.puntosFlojos()) {
-    if (ej.length >= 10) break;
+    if (grupos.length >= 10) break;
     const id = f.ver[0];
     const t = id && C.tarjeta(id);
-    if (t && !ya.has(id)) { ya.add(id); ej.push(ejercicioPara(t, 2)); }
+    if (t && !ya.has(id) && (vista(id) || nuevosAca < 3)) { ya.add(id); grupos.push(vista(id) ? [ejercicioPara(t, 2)] : ensenar(t)); }
   }
-  if (ej.length < 6) {
+  if (grupos.length < 6) {
     const vistas = [...C.MAZOS.frases.items, ...C.MAZOS.errores.items, ...C.MAZOS.conceptos.items].filter((x) => vista(x.id) && !ya.has(x.id));
-    for (const x of shuffle(vistas).slice(0, 8 - ej.length)) ej.push(ejercicioPara(C.tarjeta(x.id), 2));
+    for (const x of shuffle(vistas).slice(0, 8 - grupos.length)) grupos.push([ejercicioPara(C.tarjeta(x.id), 2)]);
   }
-  return shuffle(ej);
+  return shuffle(grupos).flat();
 }
 
 // Práctica de un mazo: vencidas + algunas nuevas.

@@ -57,7 +57,7 @@ export function sesionExtra(mazo) {
 }
 
 export function sesionQuiz(tema, nivel) {
-  let pool = QUIZ.filter((q) => (nivel ? q.n === nivel : desbloqueado(q)));
+  let pool = QUIZ.filter((q) => (nivel ? q.n === nivel : desbloqueado(q)) && quizEnsenado(q));
   if (tema) pool = pool.filter((q) => q.tema === tema);
   // prioridad: las que fallaste o nunca viste
   const peso = (q) => { const s = S.quiz[q.id]; if (!s) return 2; return (s.mal || 0) * 2 - (s.ok || 0) + 1; };
@@ -386,6 +386,11 @@ export function nodoActual(n = S.nivel) {
   return camino(n).find((x) => !estadoNodo(x).hecho) || null;
 }
 export const buscarNodo = (id) => { for (let n = 1; n <= 6; n++) { const x = camino(n).find((y) => y.id === id); if (x) return x; } return null; };
+
+// La tarjeta que enseña lo que pregunta una pregunta del quiz.
+export const tarjetaDeQuiz = (q) => { const k = ayudaQuiz(q)[0]; return k ? TODAS.get(k) : null; };
+// Regla: nunca se pregunta algo que la app todavía no te enseñó.
+export const quizEnsenado = (q) => { const t = tarjetaDeQuiz(q); return !!t && vista(t.x.id); };
 
 // Preguntas del quiz que practican una tarjeta (al revés de AYUDA_QUIZ).
 export const quizDe = (id) => QUIZ.filter((q) => ayudaQuiz(q)[0] === id);

@@ -399,7 +399,7 @@ function vTarjetas(params, mazo) {
 // ---------------- QUIZ ----------------
 function vQuiz(params) {
   const temas = { "": "Todo", sql: "SQL", rest: "HTTP/REST", java: "Java", spring: "Spring", conc: "Concurrencia", en: "Inglés", devops: "DevOps", sec: "Seguridad", git: "Git", arq: "Arquitectura" };
-  const disponibles = Object.keys(temas).filter((t) => !t || C.QUIZ.some((q) => q.tema === t && C.desbloqueado(q)));
+  const disponibles = Object.keys(temas).filter((t) => !t || C.QUIZ.some((q) => q.tema === t && C.desbloqueado(q) && C.quizEnsenado(q)));
   h(volver("#/practicar") + `<h2 class="titulo-seccion">Quiz</h2>
     <div class="chips">${disponibles.map((t) => `<button class="chip ${(params.tema || "") === t ? "activo" : ""}" data-act="tema" data-t="${t}">${temas[t]}</button>`).join("")}</div>
     <div id="quiz"></div>`);
@@ -413,7 +413,7 @@ function vQuiz(params) {
 
 function correrQuiz(cont, preguntas, alFinal, alTerminar) {
   let i = 0, ok = 0, respondida = false, ops = [], acerto = false;
-  if (!preguntas.length) { cont.innerHTML = `<p class="sutil">No hay preguntas desbloqueadas para este tema todavía.</p>`; return; }
+  if (!preguntas.length) { cont.innerHTML = `<p class="sutil">Todavía no aprendiste nada de este tema. Avanzá en el camino: cada tema que aprendés suma sus preguntas acá.</p>`; return; }
   const render = () => {
     if (i >= preguntas.length && alTerminar) { alTerminar(ok); return; }
     if (i >= preguntas.length) {
@@ -466,7 +466,7 @@ function vJefe() {
   if (!r.listo) { $("#pelea").innerHTML = `<p class="sutil centro">Todavía no. ¡Seguí practicando!</p>`; return; }
   $("#pelea").innerHTML = `<button class="btn grande brilla" data-act="pelear">${ic("crown")} ¡Desafiar al jefe!</button>`;
   acciones.pelear = () => {
-    const preguntas = shuffle(C.QUIZ.filter((q) => q.n === n)).slice(0, 12);
+    const preguntas = shuffle(C.QUIZ.filter((q) => q.n === n && C.quizEnsenado(q))).slice(0, 12);
     correrQuiz($("#pelea"), preguntas, (ok, total) => {
       const gano = ok / total >= 0.8;
       if (gano) {
@@ -1027,7 +1027,7 @@ function vAjustes() {
 }
 
 // ---------------- PWA ----------------
-const VERSION = "2.0.0";
+const VERSION = "2.0.1";
 let deferredInstall = null;
 window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstall = e; });
 

@@ -50,6 +50,7 @@ export default [
   { id: "f-depends-on", n: 2, en: "It depends on...", es: "Depende de...", ex: "It depends on how many requests we get per second.", exEs: "Depende de cuántos pedidos recibamos por segundo." },
   { id: "f-trade-off", n: 2, en: "The trade-off is...", es: "La contra / el costo es...", ex: "The trade-off is that writes get a bit slower.", exEs: "La contra es que las escrituras se vuelven un poco más lentas." },
   { id: "f-top-of-head", n: 2, en: "Off the top of my head", es: "Así de memoria, sin chequear", ex: "Off the top of my head, I'd add an index.", exEs: "Así de memoria, yo agregaría un índice." },
+  { id: "f-under-hood", n: 2, en: "Under the hood", es: "Por dentro / internamente", ex: "Under the hood, Spring creates a proxy.", exEs: "Por dentro, Spring crea un proxy." },
   { id: "f-to-be-honest", n: 2, en: "To be honest", es: "Para ser honesto", ex: "To be honest, I haven't used Kafka in production.", exEs: "Para ser honesto, no usé Kafka en producción." },
   { id: "f-id-rather", n: 2, en: "I'd rather...", es: "Preferiría...", ex: "I'd rather keep it simple for now.", exEs: "Por ahora preferiría mantenerlo simple." },
   { id: "f-does-that-make-sense", n: 2, en: "Does that make sense?", es: "¿Se entiende?", ex: "We store the file first and process it later. Does that make sense?", exEs: "Primero guardamos el archivo y después lo procesamos. ¿Se entiende?" },
