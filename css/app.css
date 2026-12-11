@@ -238,3 +238,20 @@ label.btn { display: flex; }
   animation: subir 1.3s ease-out forwards; pointer-events: none;
 }
 @keyframes subir { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-40px); } }
+
+/* ---- Seguir, ayuda en el momento y puntos flojos ---- */
+.seguir-grande { display: block; text-decoration: none; color: inherit; text-align: center; padding: 22px 16px;
+  background: linear-gradient(135deg, var(--acento), var(--acento2)); border: 0; }
+.seguir-grande .titulo { display: block; font-size: 1.6em; font-weight: 800; color: #fff; margin-bottom: 4px; }
+.seguir-grande .sutil { color: rgba(255,255,255,.9); }
+.seguir-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.seguir-top .chip { white-space: nowrap; }
+.card.ayuda { border-color: var(--oro); }
+.explica { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.08); }
+.explica:first-of-type { border-top: 0; padding-top: 0; }
+.flojo { padding: 10px 0; border-top: 1px solid rgba(255,255,255,.08); }
+.flojo summary { cursor: pointer; list-style: none; }
+.flojo summary::-webkit-details-marker { display: none; }
+.flojo[open] summary { margin-bottom: 8px; }
+.plan-dia summary { cursor: pointer; }
+.plan-dia .bloque { margin-top: 12px; }

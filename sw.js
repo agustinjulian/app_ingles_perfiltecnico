@@ -1,6 +1,6 @@
 // Service worker: guarda la app completa en el celular para usarla sin señal.
 // Al cambiar cualquier archivo, subí VERSION para que el celular baje la versión nueva.
-const VERSION = "v1.1.4";
+const VERSION = "v1.2.0";
 const CACHE = "ingles-backend-" + VERSION;
 
 const ARCHIVOS = [
@@ -23,6 +23,7 @@ const ARCHIVOS = [
   "js/data/speaking.js",
   "js/data/sql.js",
   "js/data/plan.js",
+  "js/data/vinculos.js",
   "vendor/sql-wasm.js",
   "vendor/sql-wasm.wasm",
   "icons/icon-192.png",

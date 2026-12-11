@@ -7,8 +7,9 @@ import DIALOGOS from "./data/dialogos.js";
 import SPEAKING from "./data/speaking.js";
 import { EJERCICIOS } from "./data/sql.js";
 import { NIVELES } from "./data/plan.js";
-import { S, vence, vista, nuevosHoy, aprendida } from "./store.js";
-import { shuffle } from "./util.js";
+import { AYUDA_SQL, AYUDA_QUIZ } from "./data/vinculos.js";
+import { S, save, vence, vista, nuevosHoy, cupoNuevos, aprendida, diario } from "./store.js";
+import { shuffle, dayStr } from "./util.js";
 
 export { FRASES, ERRORES, CONCEPTOS, TEMAS, QUIZ, DIALOGOS, SPEAKING, EJERCICIOS, NIVELES };
 
@@ -32,7 +33,7 @@ export function estadoMazo(mazo) {
   const items = MAZOS[mazo].items.filter(desbloqueado);
   const vencidas = items.filter((x) => vence(x.id)).length;
   const sinVer = items.filter((x) => !vista(x.id)).length;
-  const nuevasDisp = Math.min(sinVer, Math.max(0, S.cfg.nuevosPorDia - nuevosHoy(mazo)));
+  const nuevasDisp = Math.min(sinVer, cupoNuevos());
   const aprendidas = items.filter((x) => aprendida(x.id)).length;
   return { total: items.length, vencidas, sinVer, nuevasDisp, aprendidas };
 }
@@ -42,7 +43,7 @@ export function sesionTarjetas(mazo, filtroTema) {
   let items = MAZOS[mazo].items.filter(desbloqueado);
   if (filtroTema) items = items.filter((x) => x.tema === filtroTema);
   const vencidas = shuffle(items.filter((x) => vence(x.id))).sort((a, b) => S.srs[a.id].due - S.srs[b.id].due);
-  const cupo = Math.max(0, S.cfg.nuevosPorDia - nuevosHoy(mazo));
+  const cupo = cupoNuevos();
   const nuevas = items.filter((x) => !vista(x.id)).slice(0, cupo);
   return [...vencidas.slice(0, 80), ...nuevas];
 }
@@ -202,4 +203,118 @@ export function requisitosJefe(n) {
     { txt: "Completar los diálogos", hecho: dlgOk, meta: dlgN.length },
   ].filter((r) => r.meta > 0);
   return { req, listo: req.every((r) => r.hecho >= r.meta), preguntas: QUIZ.filter((q) => q.n === n).length };
+}
+
+// ---------- Ayuda en el momento ----------
+const TODAS = new Map();
+for (const [mazo, m] of Object.entries(MAZOS)) for (const x of m.items) TODAS.set(x.id, { mazo, x });
+export const tarjeta = (id) => TODAS.get(id) || null;
+
+export const ayudaSql = (id) => (AYUDA_SQL[id] || []).filter((k) => TODAS.has(k));
+export function ayudaQuiz(q) {
+  const k = AYUDA_QUIZ[q.id] || "f-" + q.id.slice(2);
+  return TODAS.has(k) ? [k] : [];
+}
+
+// Preguntas que ya fallaste antes de que existiera el repaso automático: vuelven una vez.
+if (!S.migrRepaso) {
+  for (const [id, r] of Object.entries(S.quiz)) if (r.mal > 0 && r.mal >= r.ok) S.quizRep[id] = Date.now();
+  S.migrRepaso = true;
+  save();
+}
+
+// ---------- «Seguir»: qué toca ahora ----------
+// Orden: 1) tarjetas para repasar, 2) preguntas que fallaste, 3) ejercicios SQL para repetir,
+// 4) algo nuevo, rotando entre tarjetas, quiz, SQL, diálogos y speaking.
+const ROTACION = ["tarjeta", "tarjeta", "tarjeta", "quiz", "tarjeta", "tarjeta", "sql", "tarjeta", "quiz", "dialogo", "tarjeta", "speaking"];
+const QUIZ_NUEVAS_DIA = 5, SQL_NUEVOS_DIA = 2;
+
+export function siguientePaso({ viaje = false, saltar = new Set() } = {}) {
+  const hoy = dayStr(), ahora = Date.now(), d = diario();
+  const libre = (tipo) => !saltar.has(tipo); // «Ahora no» saltea ese tipo de actividad por esta vez
+
+  const vencidas = [...TODAS.values()].filter(({ x }) => desbloqueado(x) && vence(x.id)).sort((a, b) => S.srs[a.x.id].due - S.srs[b.x.id].due);
+  if (vencidas.length) return { tipo: "tarjeta", mazo: vencidas[0].mazo, item: vencidas[0].x, repaso: true };
+
+  const q = QUIZ.find((x) => desbloqueado(x) && S.quizRep[x.id] && S.quizRep[x.id] <= ahora);
+  if (q) return { tipo: "quiz", item: q, repaso: true };
+
+  if (!viaje) {
+    const e = EJERCICIOS.find((x) => desbloqueado(x) && sqlEstado(x.id) === "repasar" && S.sql[x.id].fecha !== hoy);
+    if (e && libre("sql")) return { tipo: "sql", item: e, repaso: true };
+  }
+
+  const nuevo = {
+    tarjeta: () => {
+      if (!cupoNuevos()) return null;
+      const mazos = Object.keys(MAZOS).filter((m) => MAZOS[m].items.some((x) => desbloqueado(x) && !vista(x.id)));
+      if (!mazos.length) return null;
+      const mazo = mazos.sort((a, b) => nuevosHoy(a) - nuevosHoy(b))[0];
+      return { tipo: "tarjeta", mazo, item: MAZOS[mazo].items.find((x) => desbloqueado(x) && !vista(x.id)) };
+    },
+    quiz: () => {
+      if (d.quiz >= QUIZ_NUEVAS_DIA) return null;
+      const x = QUIZ.find((y) => desbloqueado(y) && !S.quiz[y.id]);
+      return x ? { tipo: "quiz", item: x } : null;
+    },
+    sql: () => {
+      if (viaje || !libre("sql") || Object.values(S.sql).filter((r) => r.ok && r.fecha === hoy).length >= SQL_NUEVOS_DIA) return null;
+      const x = EJERCICIOS.find((y) => desbloqueado(y) && !S.sql[y.id]?.ok);
+      return x ? { tipo: "sql", item: x } : null;
+    },
+    dialogo: () => {
+      if (!libre("dialogo") || Object.values(S.dialogos).some((r) => r.fecha === hoy)) return null;
+      const x = DIALOGOS.find((y) => desbloqueado(y) && !S.dialogos[y.id]);
+      return x ? { tipo: "dialogo", item: x } : null;
+    },
+    speaking: () => {
+      if (viaje || !libre("speaking") || S.speak.some((r) => r.fecha === hoy)) return null;
+      const veces = (id) => S.speak.filter((r) => r.id === id).length;
+      const x = SPEAKING.filter((y) => desbloqueado(y)).sort((a, b) => veces(a.id) - veces(b.id))[0];
+      return x ? { tipo: "speaking", item: x } : null;
+    },
+  };
+  for (let k = 0; k < ROTACION.length; k++) {
+    const p = nuevo[ROTACION[(d.nuevos + k) % ROTACION.length]]();
+    if (p) return p;
+  }
+  return { tipo: "fin" };
+}
+
+// Resumen para la pantalla «Hoy».
+export function resumenHoy() {
+  const hoy = dayStr(), ahora = Date.now();
+  return {
+    tarjetas: [...TODAS.values()].filter(({ x }) => desbloqueado(x) && vence(x.id)).length,
+    quiz: QUIZ.filter((x) => desbloqueado(x) && S.quizRep[x.id] && S.quizRep[x.id] <= ahora).length,
+    sql: EJERCICIOS.filter((x) => desbloqueado(x) && sqlEstado(x.id) === "repasar" && S.sql[x.id].fecha !== hoy).length,
+    nuevas: cupoNuevos(),
+  };
+}
+
+// ---------- Puntos flojos ----------
+export function puntosFlojos() {
+  const out = [];
+  const porConcepto = new Map();
+  for (const e of EJERCICIOS) {
+    if (sqlEstado(e.id) !== "repasar") continue;
+    const k = ayudaSql(e.id)[0] || e.id;
+    if (!porConcepto.has(k)) porConcepto.set(k, []);
+    porConcepto.get(k).push(e);
+  }
+  for (const [k, ejs] of porConcepto) {
+    const t = tarjeta(k);
+    out.push({ icono: "🧪", titulo: t ? t.x.q : ejs[0].titulo, detalle: `${ejs.length} ejercicio${ejs.length > 1 ? "s" : ""} SQL con ayuda: ${ejs.map((e) => e.titulo).join(", ")}`, ver: t ? [k] : [], peso: 10 + ejs.length });
+  }
+  for (const q of QUIZ) {
+    const r = S.quiz[q.id];
+    if (!r || !r.mal || (r.ok > r.mal && !S.quizRep[q.id])) continue;
+    out.push({ icono: "❓", titulo: q.q.replace(/\*\*|`/g, ""), detalle: `Quiz: fallada ${r.mal} vez${r.mal > 1 ? "es" : ""}`, ver: ayudaQuiz(q), exp: q.exp, correcta: q.ops[0], peso: 5 + r.mal });
+  }
+  for (const [id, s] of Object.entries(S.srs)) {
+    const t = tarjeta(id);
+    if (!t || !s.lapses || aprendida(id)) continue;
+    out.push({ icono: MAZOS[t.mazo].icono, titulo: t.x.en || t.x.q || t.x.es, detalle: `Tarjeta: te la olvidaste ${s.lapses} vez${s.lapses > 1 ? "es" : ""}`, ver: [id], peso: 3 + s.lapses });
+  }
+  return out.sort((a, b) => b.peso - a.peso);
 }

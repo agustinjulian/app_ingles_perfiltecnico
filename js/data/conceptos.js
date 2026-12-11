@@ -14,6 +14,21 @@ export const TEMAS = {
 
 export default [
   // ================= NIVEL 1 =================
+  { id: "k-sql-where", n: 1, tema: "sql",
+    q: "SELECT y WHERE: elegir columnas y filtrar filas",
+    a: "**SELECT** elige las columnas; **FROM** la tabla; **WHERE** se queda con las filas que cumplen la condición.\n```SELECT id, plate FROM infractions\nWHERE type = 'PHONE_USE' AND status = 'PENDING';```\nUsá **=** cuando sabés el valor exacto. **LIKE** es para patrones: `'PHONE%'` empieza con PHONE, `'%USE%'` contiene USE. **IN** compara contra una lista: `type IN ('SPEEDING', 'RED_LIGHT')`.\nLo que va entre comillas tiene que coincidir exacto: `'PHONE USE'` no es `'PHONE_USE'`.",
+    qen: "How do you pick columns and filter rows?",
+    en: "SELECT picks the columns, FROM says which table, and WHERE keeps only the rows that match a condition. Use equals when you know the exact value, LIKE for patterns, and IN to compare against a list." },
+  { id: "k-sql-orderby", n: 1, tema: "sql",
+    q: "ORDER BY y LIMIT",
+    a: "**ORDER BY** ordena el resultado: ascendente por defecto, **DESC** para de mayor a menor. **LIMIT** corta la cantidad de filas.\n```SELECT id, created_at FROM infractions\nORDER BY created_at DESC\nLIMIT 5;```\nLas 5 más recientes. Sin ORDER BY, el orden de las filas **no está garantizado**: «las primeras 5» no significa nada.",
+    qen: "What do ORDER BY and LIMIT do?",
+    en: "ORDER BY sorts the result, ascending by default or descending with DESC. LIMIT cuts the number of rows. Without ORDER BY, the order of the rows is not guaranteed." },
+  { id: "k-sql-count", n: 1, tema: "sql",
+    q: "COUNT, SUM, AVG y CASE",
+    a: "Las **funciones de agregación** resumen muchas filas en un número: **COUNT** cuenta, **SUM** suma, **AVG** promedia, **MIN**/**MAX**.\n`COUNT(*)` cuenta filas. `COUNT(columna)` cuenta solo las que **no** son NULL.\n```SELECT COUNT(*) FROM infractions\nWHERE status = 'PENDING';```\nCon **CASE** contás solo algunas: `SUM(CASE WHEN verdict = 'VALID' THEN 1 ELSE 0 END)` = cuántas son válidas. Para un porcentaje: `ROUND(100.0 * válidas / COUNT(*), 1)` (el 100.0 evita la división entera).",
+    qen: "What are aggregate functions?",
+    en: "Aggregate functions turn many rows into one number. Count counts rows, sum adds them up, and average gives the mean. Count star counts every row, while count of a column skips the nulls." },
   { id: "k-sql-join", n: 1, tema: "sql",
     q: "INNER JOIN vs LEFT JOIN",
     a: "**INNER JOIN** devuelve solo las filas que tienen pareja en las dos tablas.\n**LEFT JOIN** devuelve todas las filas de la tabla de la izquierda; si no tienen pareja, las columnas de la derecha vienen en NULL.\nEj.: infracciones sin review → `LEFT JOIN reviews r ON r.infraction_id = i.id WHERE r.id IS NULL`",
@@ -111,6 +126,11 @@ export default [
     en: "An abstract class represents an is-a relationship and can share state and code. An interface represents a capability, a can-do relationship, and a class can implement many interfaces." },
 
   // ================= NIVEL 2 =================
+  { id: "k-sql-cte", n: 2, tema: "sql",
+    q: "CTE (WITH) y window functions",
+    a: "Una **CTE** es una consulta con nombre que usás como si fuera una tabla: hace legible lo que si no sería una subconsulta adentro de otra.\n```WITH por_emp AS (\n  SELECT employee_id, COUNT(*) AS n\n  FROM reviews GROUP BY employee_id)\nSELECT * FROM por_emp\nWHERE n > (SELECT AVG(n) FROM por_emp);```\nUna **window function** calcula sobre un grupo de filas **sin juntarlas**: `RANK() OVER (ORDER BY n DESC)` le pone el puesto a cada fila.",
+    qen: "What are CTEs and window functions?",
+    en: "A CTE is a named query you can use like a table, which makes complex queries easier to read. A window function calculates over a group of rows without collapsing them, like ranking each row." },
   { id: "k-sql-index", n: 2, tema: "sql",
     q: "¿Qué es un índice?",
     a: "Una estructura aparte, normalmente un **árbol B**, que permite encontrar filas sin recorrer toda la tabla. Es como el índice de un libro.\nAcelera `WHERE`, `JOIN` y `ORDER BY` sobre esas columnas. Bajar una consulta de 40 s a 0,5 s casi siempre es esto.",

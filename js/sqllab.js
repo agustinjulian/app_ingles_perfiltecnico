@@ -97,7 +97,12 @@ export function corregir(ej, sqlUsuario) {
   const s = ejecutar(ej.solucion, ej.tipo === "check" ? ej.check : null);
   const a = ej.tipo === "check" ? u.check : u.resultado;
   const b = ej.tipo === "check" ? s.check : s.resultado;
-  if (ej.tipo === "select" && !u.resultado) return { u, correcto: false, motivo: "Tu SQL no devolvió una tabla. ¿Falta el SELECT?" };
+  if (ej.tipo === "select" && !u.resultado) {
+    const motivo = /^\s*(with|select)\b/i.test(sqlUsuario)
+      ? "Tu consulta no devolvió ninguna fila. Revisá los filtros: ¿los valores entre comillas están escritos exactamente igual que en la tabla?"
+      : "Tu SQL no devolvió una tabla. ¿Falta el SELECT?";
+    return { u, correcto: false, motivo };
+  }
   const cmp = compararResultados(a, b, !!ej.ordenado);
   return { u, correcto: cmp.igual, motivo: cmp.motivo };
 }

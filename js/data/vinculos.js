@@ -1,0 +1,48 @@
+// Qué explicación (tarjeta) necesitás para cada ejercicio SQL y cada pregunta del quiz.
+// Se muestra en el momento cuando algo te sale mal o pedís ayuda, y esa tarjeta vuelve al día siguiente.
+
+export const AYUDA_SQL = {
+  "sql-01": ["k-sql-where"],
+  "sql-02": ["k-sql-where"],
+  "sql-03": ["k-sql-orderby"],
+  "sql-04": ["k-sql-groupby", "k-sql-count"],
+  "sql-05": ["k-sql-having", "k-sql-groupby"],
+  "sql-06": ["k-sql-join"],
+  "sql-07": ["k-sql-join", "k-sql-where"],
+  "sql-08": ["k-sql-join", "k-sql-groupby", "k-sql-orderby"],
+  "sql-09": ["k-sql-join", "k-sql-null"],
+  "sql-10": ["k-sql-join", "k-sql-null"],
+  "sql-11": ["k-sql-subq"],
+  "sql-12": ["k-sql-count", "k-sql-where"],
+  "sql-13": ["k-sql-count", "k-sql-join"],
+  "sql-14": ["k-sql-groupby", "k-sql-orderby"],
+  "sql-15": ["k-sql-join", "k-sql-groupby", "k-sql-orderby"],
+  "sql-16": ["k-sql-cte"],
+  "sql-17": ["k-sql-cte"],
+  "sql-18": ["k-sql-explain", "k-sql-index"],
+  "sql-19": ["k-conc-atomic"],
+  "sql-20": ["k-sql-batch"],
+  "sql-21": ["k-sql-tx"],
+};
+
+export const AYUDA_QUIZ = {
+  "q-where-having": "k-sql-having", "q-inner-join": "k-sql-join", "q-sin-review": "k-sql-join",
+  "q-count": "k-sql-count", "q-alias-where": "k-sql-order",
+  "q-201": "k-http-codes", "q-401": "k-http-401-403", "q-403": "k-http-401-403", "q-409": "k-http-codes",
+  "q-idem": "k-http-idem", "q-employee-id": "k-rest-urls",
+  "q-eqhash": "k-java-eqhash", "q-checked": "k-java-exc", "q-grouping": "k-java-streams",
+  "q-eqeq": "k-java-eqeq", "q-contains": "k-java-coll",
+  "q-attend": "e-attend", "q-for-year": "e-for-since", "q-suggest": "e-suggest",
+  "q-top-head": "f-top-of-head",
+  "q-40s": "k-sql-explain", "q-index-cost": "k-sql-indexcost", "q-year": "k-sql-sargable",
+  "q-composite": "k-sql-composite", "q-delete-batch": "k-sql-batch", "q-acid": "k-sql-tx", "q-dirty-read": "k-sql-iso",
+  "q-self-invocation": "k-spring-tx", "q-rollback": "k-spring-rollback", "q-n1": "k-jpa-n1",
+  "q-di": "k-spring-di", "q-advice": "k-spring-advice", "q-manytoone": "k-jpa-lazy",
+  "q-race": "k-conc-race", "q-0-rows": "k-conc-atomic", "q-version": "k-conc-optimistic", "q-202": "k-async-202",
+  "q-mq": "k-mq", "q-at-least-once": "k-mq-idem", "q-redis": "k-redis", "q-cache-risk": "k-cache",
+  "q-deadlock": "k-conc-deadlock", "q-kafka": "k-mq-kafka",
+  "q-docker": "k-docker", "q-sqli": "k-sec-sqli", "q-pass": "k-sec-pass", "q-rebase": "k-git-rebase",
+  "q-jwt": "k-sec-jwt", "q-ci": "k-cicd",
+  "q-stateless": "k-scale", "q-micro": "k-micro", "q-s3": "k-cloud", "q-replica-lag": "k-replica",
+  "q-in-charge": "f-in-charge",
+};

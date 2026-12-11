@@ -1,5 +1,5 @@
 import { $, $$, esc, fmt, shuffle, dayStr, addDays, toast, wordCount } from "./util.js";
-import { S, save, addXP, rachaActual, xpHoy, calificar, vista, contarNuevo, bloqueHecho, toggleBloque, exportar, importar, reiniciar, aprendida } from "./store.js";
+import { S, save, addXP, rachaActual, xpHoy, calificar, vista, contarNuevo, bloqueHecho, toggleBloque, exportar, importar, reiniciar, aprendida, reforzar, respuestaQuiz, diario } from "./store.js";
 import * as tts from "./tts.js";
 import * as player from "./player.js";
 import * as C from "./content.js";
@@ -14,6 +14,7 @@ const alSalir = (fn) => limpiezas.push(fn);
 // ---------------- Router ----------------
 const RUTAS = [
   [/^\/?$|^\/hoy$/, vHoy, "hoy"],
+  [/^\/seguir$/, vSeguir, "hoy"],
   [/^\/audio$/, vAudio, "audio"],
   [/^\/practicar$/, vPracticar, "practicar"],
   [/^\/tarjetas\/(\w+)$/, vTarjetas, "practicar"],
@@ -94,12 +95,31 @@ function accionVoz() {
   acciones.voz = (el) => { player.pausar(); tts.decir(el.dataset.txt, { lang: el.dataset.lang }); };
 }
 
+// ---------------- AYUDA EN EL MOMENTO ----------------
+// Muestra la explicación de una tarjeta (concepto, frase o error típico) ahí mismo.
+function explicacionHTML(id) {
+  const t = C.tarjeta(id);
+  if (!t) return "";
+  const x = t.x;
+  if (t.mazo === "frases") return `<div class="explica"><b>${esc(x.en)}</b> ${botonVoz(x.en)}<p>🇦🇷 ${esc(x.es)}</p><p class="sutil">${esc(x.ex)}<br>${esc(x.exEs)}</p></div>`;
+  if (t.mazo === "errores") return `<div class="explica"><p class="correcto">✅ ${esc(x.bien)} ${botonVoz(x.bien.split(" / ")[0])}</p><p class="incorrecto">❌ ${esc(x.mal)}</p><p>${esc(x.por)}</p></div>`;
+  return `<div class="explica"><b>${esc(x.q)}</b><div class="respuesta">${fmt(x.a)}</div></div>`;
+}
+// Bloque «Para entenderlo»: muestra la explicación y agenda la tarjeta para mañana.
+function ayudaHTML(ids, titulo = "📖 Para entenderlo") {
+  if (!ids.length) return "";
+  ids.forEach(reforzar);
+  return `<section class="card ayuda"><b>${titulo}</b>${ids.map(explicacionHTML).join("")}
+    <p class="sutil">Esta explicación vuelve mañana en tus tarjetas para que se te fije.</p></section>`;
+}
+const volverA = (params, def) => (params.seguir ? volver("#/seguir", "Seguir") : volver(def));
+const botonSeguir = `<a class="btn grande" href="#/seguir">▶️ Seguir</a>`;
+
 // ---------------- HOY ----------------
 function vHoy() {
   const dia = new Date().getDay();
   const bloques = dia === 6 ? RUTINA.sabado : dia === 0 ? RUTINA.domingo : RUTINA.semana;
   const niv = nivelActual();
-  const pend = Object.keys(C.MAZOS).reduce((acc, m) => { const e = C.estadoMazo(m); return acc + e.vencidas + e.nuevasDisp; }, 0);
   const nombresDia = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
 
   if (!S.bienvenidaCerrada) {
@@ -116,27 +136,43 @@ function vHoy() {
     </section>`);
   }
 
+  const r = C.resumenHoy();
+  const partes = [
+    r.tarjetas && `${r.tarjetas} tarjeta${r.tarjetas > 1 ? "s" : ""} para repasar`,
+    r.quiz && `${r.quiz} pregunta${r.quiz > 1 ? "s" : ""} que fallaste`,
+    r.sql && `${r.sql} ejercicio${r.sql > 1 ? "s" : ""} SQL para repetir`,
+  ].filter(Boolean);
+  const queToca = partes.length ? "Te toca: " + partes.join(" · ") + (r.nuevas ? " · y después cosas nuevas" : "") : r.nuevas ? "Te toca: cosas nuevas" : "Ya hiciste lo de hoy: lo que sigue es extra";
+  const flojos = C.puntosFlojos();
+
   h(`<section class="stats">
     <div><span class="big">🔥 ${rachaActual()}</span><small>días de racha</small></div>
     <div><span class="big">⭐ ${xpHoy()}</span><small>XP hoy</small></div>
-    <div><span class="big">👆 ${pend}</span><small>tarjetas para hoy</small></div>
+    <div><span class="big">🎯 ${S.diario.dia === dayStr() ? S.diario.pasos || 0 : 0}</span><small>pasos hoy</small></div>
   </section>
+  <a class="card seguir-grande" href="#/seguir">
+    <span class="titulo">▶️ Seguir</span>
+    <span class="sutil">${esc(queToca)}</span>
+  </a>
+  <a class="card fila" href="#/audio?p=mezcla"><span class="icono">🎧</span><span><b>Audio para el viaje</b><br><span class="sutil">Mezcla del día, con auriculares y pantalla negra</span></span></a>
+  ${flojos.length ? `<section class="card"><b>🎯 Tus puntos flojos</b>${flojosHTML(flojos.slice(0, 4))}
+    ${flojos.length > 4 ? `<a class="sutil" href="#/mas/progreso">Ver los ${flojos.length}</a>` : ""}</section>` : ""}
   <a class="card nivel-card" href="#/mas/mapa">
     <small>Nivel ${niv.n} de 6 · ${esc(niv.semanas)}</small>
     <b>${esc(niv.nombre)}</b>
     <span class="sutil">🇬🇧 ${esc(niv.en)}<br>⚙️ ${esc(niv.tech)}</span>
   </a>
-  <h2 class="titulo-seccion">Plan de hoy · ${nombresDia[dia]}</h2>`);
+  <details class="card plan-dia"><summary><b>📋 Plan sugerido · ${nombresDia[dia]}</b> <span class="sutil">(opcional)</span></summary>`);
 
   for (const b of bloques) {
-    h(`<section class="card bloque">
+    h(`<section class="bloque">
       <h3>${esc(b.titulo)}</h3><p class="sutil">${esc(b.nota)}</p>
-      ${b.items.map((it) => `<div class="item-plan ${bloqueHecho(it.id) ? "hecho" : ""}">
-        <button class="check" data-act="toggle" data-id="${it.id}" aria-label="Marcar como hecho">${bloqueHecho(it.id) ? "✔" : ""}</button>
-        <a href="${it.href}">${esc(it.txt)} <small>· ${it.min} min</small></a>
-      </div>`).join("")}
+      ${b.items.map((it) => `<div class="item-plan"><a href="${it.href}">${esc(it.txt)} <small>· ${it.min} min</small></a></div>`).join("")}
     </section>`);
   }
+  // los bloques van adentro del <details>
+  const det = view.querySelector(".plan-dia");
+  view.querySelectorAll(":scope > section.bloque").forEach((b) => det.appendChild(b));
 
   if (deferredInstall) h(`<button class="btn grande secundario" data-act="instalar">📲 Instalar la app</button>`);
 
@@ -145,14 +181,91 @@ function vHoy() {
     save();
     el.closest(".bienvenida").remove();
   };
-  acciones.toggle = (el) => {
-    const id = el.dataset.id;
-    const hecho = toggleBloque(id);
-    if (hecho) addXP(10);
-    el.textContent = hecho ? "✔" : "";
-    el.closest(".item-plan").classList.toggle("hecho", hecho);
-  };
+  accionVoz();
   acciones.instalar = async () => { if (deferredInstall) { deferredInstall.prompt(); deferredInstall = null; router(); } };
+}
+
+// Lista de puntos flojos; cada uno se despliega con su explicación, sin cambiar de pantalla.
+function flojosHTML(lista) {
+  return lista.map((f) => `<details class="flojo"><summary>${f.icono} <b>${esc(f.titulo)}</b><br><span class="sutil">${esc(f.detalle)}</span></summary>
+    ${f.correcta ? `<p>✅ ${fmt(f.correcta)}</p>${f.exp ? `<p class="sutil">${fmt(f.exp)}</p>` : ""}` : ""}
+    ${f.ver.map(explicacionHTML).join("")}</details>`).join("");
+}
+
+// ---------------- SEGUIR ----------------
+// Un solo botón: la app decide qué toca (repasos, lo que fallaste y después lo nuevo).
+let modoViaje = false;
+const saltados = new Set();
+
+function vSeguir() {
+  accionVoz();
+  const contarPaso = (nuevo) => { const d = diario(); d.pasos = (d.pasos || 0) + 1; if (nuevo) d.nuevos++; save(); };
+  const encabezado = () => volver("#/hoy", "Hoy") + `<div class="seguir-top"><h2 class="titulo-seccion">▶️ Seguir</h2>
+    <button class="chip ${modoViaje ? "activo" : ""}" data-act="viaje">🚇 Modo viaje${modoViaje ? ": sí" : ""}</button></div>
+    ${modoViaje ? `<p class="sutil">En modo viaje no aparecen ejercicios que necesitan teclado o hablar en voz alta.</p>` : ""}`;
+  acciones.viaje = () => { modoViaje = !modoViaje; render(); };
+
+  const render = () => {
+    tts.parar();
+    const p = C.siguientePaso({ viaje: modoViaje, saltar: saltados });
+    view.innerHTML = encabezado();
+    const etiqueta = (txt) => `<div class="progreso-sesion">${txt}</div>`;
+
+    if (p.tipo === "fin") {
+      h(`<section class="card centro"><div class="emoji-grande">🎉</div><h3>¡Terminaste lo de hoy!</h3>
+        <p class="sutil">Mañana vuelven los repasos que te tocan. Si querés más, escuchá audio o practicá libre.</p>
+        <a class="btn grande" href="#/audio?p=mezcla">🎧 Audio</a>
+        <a class="btn secundario" href="#/practicar">Practicar libre</a></section>`);
+      return;
+    }
+
+    if (p.tipo === "tarjeta") {
+      const M = C.MAZOS[p.mazo], x = p.item;
+      let mostrando = false;
+      const pintar = () => {
+        view.innerHTML = encabezado() + etiqueta(`${p.repaso ? "🔁 Repaso" : "✨ Nueva"} · ${M.icono} ${esc(M.nombre)}`) +
+          `<section class="card tarjeta">${frente(p.mazo, x)}${mostrando ? `<hr>${dorso(p.mazo, x)}` : ""}</section>
+          <div class="botonera">${mostrando
+            ? `<button class="btn mal" data-act="g" data-g="0">Otra vez</button><button class="btn bien" data-act="g" data-g="1">Bien</button><button class="btn facil" data-act="g" data-g="2">Fácil</button>`
+            : `<button class="btn grande" data-act="mostrar">Mostrar respuesta</button>`}</div>`;
+        if (p.mazo === "frases" && !mostrando) tts.decir(x.en, { lang: "en" });
+      };
+      acciones.mostrar = () => { mostrando = true; pintar(); };
+      acciones.g = (el) => {
+        const g = Number(el.dataset.g);
+        const nueva = !vista(x.id);
+        if (nueva) contarNuevo(p.mazo);
+        calificar(x.id, g);
+        addXP(g > 0 ? 3 : 2);
+        contarPaso(nueva);
+        render();
+      };
+      pintar();
+      return;
+    }
+
+    if (p.tipo === "quiz") {
+      h(etiqueta(p.repaso ? "🔁 Una pregunta que fallaste" : "❓ Pregunta nueva") + `<div id="quiz"></div>`);
+      if (!p.repaso) { diario().quiz++; save(); }
+      correrQuiz($("#quiz"), [p.item], null, (ok) => { if (ok) addXP(5); contarPaso(!p.repaso); render(); });
+      return;
+    }
+
+    // SQL, diálogo o speaking: se hacen en su pantalla y vuelven acá.
+    const x = p.item;
+    const info = {
+      sql: { icono: "🧪", que: p.repaso ? "Ejercicio SQL para repetir sin ayuda" : "Ejercicio SQL nuevo", titulo: x.titulo, sub: x.enunciado, href: `#/sql/${x.id}?seguir=1`, nota: "Necesita teclado." },
+      dialogo: { icono: "🎭", que: "Diálogo para escuchar", titulo: x.titulo, sub: x.contexto, href: `#/dialogo/${x.id}?seguir=1`, nota: "Con auriculares; sirve en el viaje." },
+      speaking: { icono: "🗣️", que: "Práctica de speaking", titulo: x.titulo, sub: x.prompt, href: `#/speaking/${x.id}?seguir=1`, nota: "Hablando en voz alta o murmurando." },
+    }[p.tipo];
+    h(etiqueta(`${info.icono} ${info.que}`) + `<section class="card"><h3>${esc(info.titulo)}</h3><p>${fmt(info.sub)}</p><p class="sutil">${info.nota}</p></section>
+      <a class="btn grande" href="${info.href}" data-act="ir">Hacerlo ahora</a>
+      <button class="btn secundario" data-act="saltar">Ahora no</button>`);
+    acciones.ir = () => { if (!p.repaso) contarPaso(true); location.hash = info.href; };
+    acciones.saltar = () => { saltados.add(p.tipo); render(); };
+  };
+  alSalir(() => tts.parar());
+  render();
 }
 
 // ---------------- AUDIO ----------------
@@ -396,10 +509,11 @@ function vQuiz(params) {
   acciones.otra = () => router();
 }
 
-function correrQuiz(cont, preguntas, alFinal) {
-  let i = 0, ok = 0, respondida = false, ops = [];
+function correrQuiz(cont, preguntas, alFinal, alTerminar) {
+  let i = 0, ok = 0, respondida = false, ops = [], acerto = false;
   if (!preguntas.length) { cont.innerHTML = `<p class="sutil">No hay preguntas desbloqueadas para este tema todavía.</p>`; return; }
   const render = () => {
+    if (i >= preguntas.length && alTerminar) { alTerminar(ok); return; }
     if (i >= preguntas.length) {
       const pct = Math.round((100 * ok) / preguntas.length);
       cont.innerHTML = `<section class="card centro"><div class="emoji-grande">${pct >= 80 ? "🏆" : pct >= 50 ? "💪" : "📚"}</div>
@@ -408,12 +522,14 @@ function correrQuiz(cont, preguntas, alFinal) {
     }
     const q = preguntas[i];
     if (!respondida) ops = shuffle(q.ops.map((t, k) => ({ t, ok: k === 0 })));
-    cont.innerHTML = `<div class="progreso-sesion">${i + 1} / ${preguntas.length}</div>
+    cont.innerHTML = `${alTerminar ? "" : `<div class="progreso-sesion">${i + 1} / ${preguntas.length}</div>`}
       <section class="card"><div class="pregunta">${fmt(q.q)}</div>
       ${q.tema === "en" ? botonVoz(q.q.replace(/^.*?"(.*)".*$/, "$1")) : ""}
       <div class="opciones">${ops.map((o, k) => `<button class="opcion ${respondida ? (o.ok ? "ok" : o.elegida ? "mal" : "") : ""}" data-act="op" data-k="${k}" ${respondida ? "disabled" : ""}>${fmt(o.t)}</button>`).join("")}</div>
-      ${respondida ? `<p class="explicacion">${fmt(q.exp || "")}</p><button class="btn grande" data-act="sig">Siguiente →</button>` : ""}
-      </section>`;
+      ${respondida ? `<p class="explicacion">${fmt(q.exp || "")}</p>` : ""}
+      </section>
+      ${respondida && !acerto ? ayudaHTML(C.ayudaQuiz(q)) + `<p class="sutil centro">Esta pregunta vuelve mañana.</p>` : ""}
+      ${respondida ? `<button class="btn grande" data-act="sig">${alTerminar && i === preguntas.length - 1 ? "Seguir →" : "Siguiente →"}</button>` : ""}`;
   };
   acciones.op = (el) => {
     if (respondida) return;
@@ -421,9 +537,9 @@ function correrQuiz(cont, preguntas, alFinal) {
     o.elegida = true;
     respondida = true;
     const q = preguntas[i];
-    S.quiz[q.id] = S.quiz[q.id] || { ok: 0, mal: 0 };
-    if (o.ok) { ok++; S.quiz[q.id].ok++; navigator.vibrate?.(20); } else { S.quiz[q.id].mal++; navigator.vibrate?.([60, 40, 60]); }
-    save();
+    acerto = o.ok;
+    respuestaQuiz(q.id, o.ok);
+    if (o.ok) { ok++; navigator.vibrate?.(20); } else navigator.vibrate?.([60, 40, 60]);
     render();
   };
   acciones.sig = () => { i++; respondida = false; render(); };
@@ -480,6 +596,7 @@ function vDialogos() {
 
 function vDialogo(params, id) {
   const d = C.DIALOGOS.find((x) => x.id === id);
+  const enSeguir = !!params.seguir;
   if (!d) { location.hash = "#/dialogos"; return; }
   const hablantes = [...new Set(d.lineas.map((l) => l[0]))];
   let respuestas = {}, verTexto = false, sonando = false;
@@ -488,7 +605,7 @@ function vDialogo(params, id) {
 
   const render = () => {
     const todas = Object.keys(respuestas).length === preguntas.length;
-    view.innerHTML = volver("#/dialogos") + `<h2 class="titulo-seccion">🎭 ${esc(d.titulo)}</h2>
+    view.innerHTML = volverA(params, "#/dialogos") + `<h2 class="titulo-seccion">🎭 ${esc(d.titulo)}</h2>
       <p class="sutil">${esc(d.contexto)}</p>
       <div class="controles">
         <button class="btn grande" data-act="escuchar">${sonando ? "⏹ Parar" : "▶️ Escuchar"}</button>
@@ -504,7 +621,8 @@ function vDialogo(params, id) {
       <button class="btn secundario" data-act="texto">${verTexto ? "Ocultar texto" : "📄 Mostrar texto y vocabulario"}</button>
       ${verTexto || todas ? `<section class="card guion">${d.lineas.map(([q, t]) => `<p class="linea" data-act="voz" data-lang="en" data-txt="${esc(t)}"><b>${esc(q)}:</b> ${esc(t)}</p>`).join("")}
         <p class="sutil">Tocá una línea para escucharla.</p></section>
-        <section class="card"><h3>Vocabulario</h3>${d.vocab.map(([en, es]) => `<div class="vocab"><b>${esc(en)}</b> <span>${esc(es)}</span> ${botonVoz(en)}</div>`).join("")}</section>` : ""}`;
+        <section class="card"><h3>Vocabulario</h3>${d.vocab.map(([en, es]) => `<div class="vocab"><b>${esc(en)}</b> <span>${esc(es)}</span> ${botonVoz(en)}</div>`).join("")}</section>` : ""}
+      ${todas && enSeguir ? botonSeguir : ""}`;
   };
 
   const escuchar = async (rate) => {
@@ -571,7 +689,7 @@ function vSpeaking(params, id) {
 
   const render = () => {
     const seg = t0 ? Math.round((Date.now() - t0) / 1000) : 0;
-    view.innerHTML = volver("#/speaking") + `<h2 class="titulo-seccion">🗣️ ${esc(s.titulo)}</h2>
+    view.innerHTML = volverA(params, "#/speaking") + `<h2 class="titulo-seccion">🗣️ ${esc(s.titulo)}</h2>
       <section class="card"><div class="frente-en">${esc(s.prompt)} ${botonVoz(s.prompt)}</div>
         <p class="sutil">🎯 Objetivo: hablar ~${s.seg} segundos sin cortar.</p>
         <p>💡 ${esc(s.tip)}</p>
@@ -591,7 +709,8 @@ function vSpeaking(params, id) {
           </div>` : ""}
       </section>
       <button class="btn secundario" data-act="modelo">${verModelo ? "Ocultar respuesta modelo" : "👀 Ver respuesta modelo"}</button>
-      ${verModelo ? `<section class="card"><p>${esc(s.modelo)}</p>${botonVoz(s.modelo, "en", "🔊 Escuchar (para repetir atrás: shadowing)")}</section>` : ""}`;
+      ${verModelo ? `<section class="card"><p>${esc(s.modelo)}</p>${botonVoz(s.modelo, "en", "🔊 Escuchar (para repetir atrás: shadowing)")}</section>` : ""}
+      ${resultado && params.seguir ? botonSeguir : ""}`;
   };
 
   const terminar = (texto, segs) => {
@@ -738,7 +857,8 @@ function vSql(params, id) {
   const repite = C.sqlEstado(e.id) === "repasar" && S.sql[e.id].fecha !== hoy;
   if (repite) guardarBorrador(e.id, "");
   const limpio = () => C.sqlEstado(e.id) === "limpio";
-  h(volver("#/sql") + `<h2 class="titulo-seccion">🧪 ${esc(e.titulo)}</h2>
+  const ayuda = () => ayudaHTML(C.ayudaSql(e.id));
+  h(volverA(params, "#/sql") + `<h2 class="titulo-seccion">🧪 ${esc(e.titulo)}</h2>
     <section class="card"><p>${fmt(e.enunciado)}</p>${esquemaHTML()}</section>
     ${repite ? `<section class="card aviso">🔁 <b>Repaso:</b> lo resolviste con ayuda otro día. Hacelo de nuevo de memoria, sin pista ni solución, para que cuente para el jefe.</section>` : ""}
     ${editorHTML("ed", leerBorradores()[e.id])}
@@ -765,7 +885,7 @@ function vSql(params, id) {
     intentos++;
     const r = M.corregir(e, sql);
     if (!r.u.ok) {
-      salida.innerHTML = `<section class="card error"><b>❌ Error</b><pre>${esc(r.motivo)}</pre></section>`;
+      salida.innerHTML = `<section class="card error"><b>❌ Error</b><pre>${esc(r.motivo)}</pre></section>${ayuda()}`;
       return;
     }
     const mostrado = e.tipo === "check" ? (r.u.resultado || r.u.check) : r.u.resultado;
@@ -793,8 +913,8 @@ function vSql(params, id) {
       ${e.tipo === "check" && r.u.cambios ? `<p class="sutil">Filas modificadas: ${r.u.cambios}</p>` : ""}
       ${tablaHTML(mostrado)}
       <p class="sutil">⏱ ${r.u.ms.toFixed(1)} ms</p>
-      ${r.correcto && sig && C.desbloqueado(sig) ? `<a class="btn grande" href="#/sql/${sig.id}">Siguiente ejercicio →</a>` : ""}
-    </section>`;
+      ${r.correcto && params.seguir ? botonSeguir : r.correcto && sig && C.desbloqueado(sig) ? `<a class="btn grande" href="#/sql/${sig.id}">Siguiente ejercicio →</a>` : ""}
+    </section>${r.correcto ? "" : ayuda()}`;
   };
   const marcarAyuda = (tipo) => {
     if (limpio()) return;
@@ -802,13 +922,13 @@ function vSql(params, id) {
     S.sql[e.id] = { ...st, ayuda: hoy, ayudaTipo: st.ayuda === hoy && st.ayudaTipo === "solucion" ? "solucion" : tipo };
     save();
   };
-  acciones.pista = () => { marcarAyuda("pista"); salida.innerHTML = `<section class="card"><b>💡 Pista</b><p>${fmt(e.pista)}</p></section>`; };
+  acciones.pista = () => { marcarAyuda("pista"); salida.innerHTML = `<section class="card"><b>💡 Pista</b><p>${fmt(e.pista)}</p></section>${ayuda()}`; };
   acciones.solucion = () => {
     if (!limpio() && intentos < 2 && !confirm("¿Seguro? Intentalo al menos dos veces antes: equivocarse es donde se aprende.")) return;
     marcarAyuda("solucion");
     salida.innerHTML = `<section class="card"><b>👀 Solución</b><pre><code>${esc(e.solucion)}</code></pre>
       <button class="btn secundario" data-act="copiar">Copiar al editor</button>
-      <p class="sutil">Leela, entendé cada parte, borrala y escribila de memoria.</p></section>`;
+      <p class="sutil">Leela, entendé cada parte, borrala y escribila de memoria.</p></section>${ayuda()}`;
   };
   acciones.copiar = () => { ed.value = e.solucion; guardarBorrador(e.id, ed.value); };
   motorSQL().catch(() => {}); // precargar
@@ -894,6 +1014,7 @@ function vProgreso() {
   const sqlOk = C.EJERCICIOS.filter((e) => C.sqlEstado(e.id) === "limpio").length;
   const conWpm = S.speak.filter((r) => r.wpm);
   const prom = (arr) => (arr.length ? Math.round(arr.reduce((a, r) => a + r.wpm, 0) / arr.length) : 0);
+  accionVoz();
   h(volver("#/mas") + `<h2 class="titulo-seccion">📈 Progreso</h2>
     <section class="stats">
       <div><span class="big">🔥 ${rachaActual()}</span><small>racha</small></div>
@@ -909,6 +1030,7 @@ function vProgreso() {
       <div class="req"><span>🎭 Diálogos completados</span><small>${Object.keys(S.dialogos).length}/${C.DIALOGOS.length}</small></div>${barra(Object.keys(S.dialogos).length, C.DIALOGOS.length)}
       <div class="req"><span>🗣️ Prácticas de speaking</span><small>${S.speak.length}</small></div>
     </section>
+    ${(() => { const f = C.puntosFlojos(); return f.length ? `<section class="card"><b>🎯 Tus puntos flojos</b><p class="sutil">Tocá uno para ver la explicación. Salen de la lista cuando los resolvés sin ayuda.</p>${flojosHTML(f)}</section>` : ""; })()}
     <section class="card"><b>🗣️ Velocidad al hablar</b>
       ${conWpm.length ? `<p>Primeras 3: <b>${prom(conWpm.slice(0, 3))}</b> ppm → últimas 3: <b>${prom(conWpm.slice(-3))}</b> ppm</p><p class="sutil">Meta: 110–130 palabras por minuto con frases naturales.</p>` : `<p class="sutil">Todavía no hay mediciones. Probá un ejercicio de speaking.</p>`}
     </section>`);
@@ -933,7 +1055,7 @@ function vAjustes() {
       ${enV.length ? "" : `<p class="sutil">No se encontraron voces en inglés. Instalá «English (United States)» en el motor de texto a voz de Google (Ajustes de Android).</p>`}
       <label>Velocidad del inglés: <b id="lRate">${S.cfg.rate}×</b><input type="range" id="rate" min="0.6" max="1.4" step="0.05" value="${S.cfg.rate}"></label>
       <label>Pausas para pensar y repetir: <b id="lPausa">${S.cfg.pausa}×</b><input type="range" id="pausa" min="0.6" max="1.8" step="0.1" value="${S.cfg.pausa}"></label>
-      <label>Tarjetas nuevas por mazo por día: <b id="lNuevos">${S.cfg.nuevosPorDia}</b><input type="range" id="nuevos" min="3" max="30" step="1" value="${S.cfg.nuevosPorDia}"></label>
+      <label>Tarjetas nuevas por día: <b id="lNuevos">${S.cfg.nuevosPorDia}</b><input type="range" id="nuevos" min="3" max="30" step="1" value="${S.cfg.nuevosPorDia}"></label>
       <label class="switch"><input type="checkbox" id="esPrimero" ${S.cfg.esPrimero ? "checked" : ""}> Conceptos de audio: primero en español</label>
       <label class="switch"><input type="checkbox" id="mediaSession" ${S.cfg.mediaSession ? "checked" : ""}> Controles con botones de auriculares (experimental)</label>
     </section>
@@ -984,7 +1106,7 @@ function vAjustes() {
 }
 
 // ---------------- PWA ----------------
-const VERSION = "1.1.4";
+const VERSION = "1.2.0";
 let deferredInstall = null;
 window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstall = e; });
 

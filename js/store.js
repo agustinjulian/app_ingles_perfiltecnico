@@ -16,6 +16,8 @@ const DEFAULTS = () => ({
   speak: [],            // [{ id, fecha, wpm, palabras, seg }]
   dialogos: {},         // { id: { fecha, aciertos, total } }
   quiz: {},             // { id: { ok: n, mal: n } }
+  quizRep: {},          // preguntas que fallaste y vuelven: { id: due (ms) }
+  diario: { dia: null, nuevos: 0, quiz: 0 }, // contadores del botón «Seguir» (se reinician cada día)
   jefes: {},            // { 1: { fecha, puntaje } }
   bloques: {},          // { "2026-12-09": { "ida-mezcla": true } }
   proyecto: {},         // { "p01": { "0": true, "1": true } }
@@ -24,7 +26,7 @@ const DEFAULTS = () => ({
   cfg: {
     rate: 0.95,          // velocidad de la voz en inglés
     pausa: 1,            // multiplicador de pausas para pensar o repetir
-    nuevosPorDia: 12,    // tarjetas nuevas por mazo por día
+    nuevosPorDia: 12,    // tarjetas nuevas por día (entre todos los mazos)
     voiceEn: "",
     voiceEs: "",
     esPrimero: true,     // conceptos: primero en español, después en inglés
@@ -105,7 +107,38 @@ export const vence = (id) => !!S.srs[id] && S.srs[id].due <= Date.now();
 export const aprendida = (id) => !!S.srs[id] && S.srs[id].ivl >= 3;
 
 export function nuevosHoy(mazo) {
-  return (S.nuevosDia[dayStr()] || {})[mazo] || 0;
+  const d = S.nuevosDia[dayStr()] || {};
+  return mazo ? d[mazo] || 0 : Object.values(d).reduce((a, b) => a + b, 0);
+}
+export const cupoNuevos = () => Math.max(0, S.cfg.nuevosPorDia - nuevosHoy());
+
+const manana = () => addDays(startOfDay(), 1).getTime() + 4 * 3600 * 1000; // mañana a las 4 a. m.
+
+// Una tarjeta que necesitaste para entender algo: vuelve mañana para fijarla.
+export function reforzar(id) {
+  const s = S.srs[id];
+  if (!s) S.srs[id] = { reps: 0, ease: 2.5, ivl: 0, due: manana(), lapses: 0 };
+  else if (s.due > manana()) s.due = manana();
+  save();
+}
+
+// Preguntas del quiz: la que fallás vuelve mañana; si la acertás cuando vuelve, sale de la lista.
+export function respuestaQuiz(id, ok) {
+  S.quiz[id] = S.quiz[id] || { ok: 0, mal: 0 };
+  if (ok) {
+    S.quiz[id].ok++;
+    if (S.quizRep[id] && S.quizRep[id] <= Date.now()) delete S.quizRep[id];
+  } else {
+    S.quiz[id].mal++;
+    S.quizRep[id] = manana();
+  }
+  save();
+}
+
+export function diario() {
+  const hoy = dayStr();
+  if (S.diario.dia !== hoy) S.diario = { dia: hoy, nuevos: 0, quiz: 0 };
+  return S.diario;
 }
 export function contarNuevo(mazo) {
   const hoy = dayStr();
