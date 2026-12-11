@@ -676,19 +676,22 @@ function esquemaHTML() {
 }
 
 function vSqlLista() {
-  const total = C.EJERCICIOS.length, hechos = C.EJERCICIOS.filter((e) => S.sql[e.id]?.ok).length;
+  const total = C.EJERCICIOS.length, hechos = C.EJERCICIOS.filter((e) => C.sqlEstado(e.id) === "limpio").length;
+  const aRepasar = C.EJERCICIOS.filter((e) => C.sqlEstado(e.id) === "repasar").length;
   h(`<h2 class="titulo-seccion">🧪 Laboratorio SQL</h2>
     <p class="sutil">Una base real (SQLite) dentro del celular, con cámaras, infracciones y reviews. Funciona sin internet. Ideal para tu hora en casa.</p>
-    ${barra(hechos, total)}<p class="sutil">${hechos}/${total} resueltos</p>
+    ${barra(hechos, total)}<p class="sutil">${hechos}/${total} resueltos sin ayuda${aRepasar ? ` · 🔁 ${aRepasar} para repetir otro día` : ""}</p>
     <a class="card fila" href="#/sql/sandbox"><span class="icono">🏖️</span><span><b>Sandbox</b><br><span class="sutil">Escribí cualquier consulta y mirá qué devuelve</span></span></a>
     ${esquemaHTML()}`);
   for (const niv of [1, 2]) {
     h(`<h3>Nivel ${niv}</h3>`);
     for (const e of C.EJERCICIOS.filter((x) => x.n === niv)) {
       const ok = C.desbloqueado(e);
-      const st = S.sql[e.id];
+      const est = C.sqlEstado(e.id);
+      const repHoy = est === "repasar" && S.sql[e.id].fecha === dayStr();
+      const sub = est === "repasar" ? (repHoy ? "Resuelto con ayuda · repetilo otro día sin ayuda" : "🔁 Ya podés repetirlo: sin pista ni solución") : e.enunciado.split("\n")[0].slice(0, 90);
       h(ok
-        ? `<a class="card fila" href="#/sql/${e.id}"><span class="icono">${st?.ok ? "✅" : "⬜"}</span><span><b>${esc(e.titulo)}</b><br><span class="sutil">${esc(e.enunciado.split("\n")[0].slice(0, 90))}</span></span></a>`
+        ? `<a class="card fila" href="#/sql/${e.id}"><span class="icono">${est === "limpio" ? "✅" : est === "repasar" ? "🔁" : "⬜"}</span><span><b>${esc(e.titulo)}</b><br><span class="sutil">${esc(sub)}</span></span></a>`
         : `<div class="card fila bloqueado"><span class="icono">🔒</span><span><b>${esc(e.titulo)}</b></span></div>`);
     }
   }
@@ -731,8 +734,13 @@ function vSql(params, id) {
   const e = C.EJERCICIOS.find((x) => x.id === id);
   if (!e) { location.hash = "#/sql"; return; }
   let intentos = 0;
+  const hoy = dayStr();
+  const repite = C.sqlEstado(e.id) === "repasar" && S.sql[e.id].fecha !== hoy;
+  if (repite) guardarBorrador(e.id, "");
+  const limpio = () => C.sqlEstado(e.id) === "limpio";
   h(volver("#/sql") + `<h2 class="titulo-seccion">🧪 ${esc(e.titulo)}</h2>
     <section class="card"><p>${fmt(e.enunciado)}</p>${esquemaHTML()}</section>
+    ${repite ? `<section class="card aviso">🔁 <b>Repaso:</b> lo resolviste con ayuda otro día. Hacelo de nuevo de memoria, sin pista ni solución, para que cuente para el jefe.</section>` : ""}
     ${editorHTML("ed", leerBorradores()[e.id])}
     <div class="botonera">
       <button class="btn grande" data-act="correr">▶️ Ejecutar y corregir</button>
@@ -741,6 +749,7 @@ function vSql(params, id) {
       <button class="btn secundario" data-act="pista">💡 Pista</button>
       <button class="btn secundario" data-act="solucion">👀 Solución</button>
     </div>
+    ${limpio() ? "" : `<p class="sutil">Si usás la pista o la solución, el ejercicio cuenta hoy, pero vas a tener que repetirlo otro día sin ayuda para que valga para el jefe.</p>`}
     <div id="salida"></div>`);
   accionTeclas("ed");
   const ed = $("#ed");
@@ -761,9 +770,18 @@ function vSql(params, id) {
     }
     const mostrado = e.tipo === "check" ? (r.u.resultado || r.u.check) : r.u.resultado;
     if (r.correcto) {
-      const antes = S.sql[e.id];
-      if (!antes?.ok) addXP(antes?.vioSolucion ? 5 : intentos === 1 ? 25 : 20);
-      S.sql[e.id] = { ok: true, fecha: dayStr(), vioSolucion: !!antes?.vioSolucion };
+      const antes = S.sql[e.id] || {};
+      const estAntes = C.sqlEstado(e.id);
+      const ayudaHoy = antes.ayuda === hoy ? antes.ayudaTipo : null; // la ayuda de otro día no cuenta: ya pasó tiempo
+      if (estAntes === "limpio") {
+        // ya estaba resuelto sin ayuda: no cambia nada
+      } else if (ayudaHoy) {
+        if (!estAntes) addXP(ayudaHoy === "solucion" ? 5 : 15);
+        S.sql[e.id] = { ...antes, ok: true, repasar: true, fecha: hoy };
+      } else {
+        addXP(estAntes === "repasar" ? 15 : intentos === 1 ? 25 : 20);
+        S.sql[e.id] = { ok: true, repasar: false, fecha: hoy };
+      }
       save();
       navigator.vibrate?.(30);
     }
@@ -771,16 +789,23 @@ function vSql(params, id) {
     salida.innerHTML = `<section class="card ${r.correcto ? "exito" : "error"}">
       <b>${r.correcto ? "✅ ¡Correcto!" : "🤔 Todavía no"}</b>
       ${r.correcto ? "" : `<p>${esc(r.motivo || "")}</p>`}
+      ${r.correcto && C.sqlEstado(e.id) === "repasar" ? `<p>🔁 Cuenta como resuelto con ayuda. Repetilo otro día, sin pista ni solución, para que valga para el jefe.</p>` : ""}
       ${e.tipo === "check" && r.u.cambios ? `<p class="sutil">Filas modificadas: ${r.u.cambios}</p>` : ""}
       ${tablaHTML(mostrado)}
       <p class="sutil">⏱ ${r.u.ms.toFixed(1)} ms</p>
       ${r.correcto && sig && C.desbloqueado(sig) ? `<a class="btn grande" href="#/sql/${sig.id}">Siguiente ejercicio →</a>` : ""}
     </section>`;
   };
-  acciones.pista = () => { salida.innerHTML = `<section class="card"><b>💡 Pista</b><p>${fmt(e.pista)}</p></section>`; };
+  const marcarAyuda = (tipo) => {
+    if (limpio()) return;
+    const st = S.sql[e.id] || {};
+    S.sql[e.id] = { ...st, ayuda: hoy, ayudaTipo: st.ayuda === hoy && st.ayudaTipo === "solucion" ? "solucion" : tipo };
+    save();
+  };
+  acciones.pista = () => { marcarAyuda("pista"); salida.innerHTML = `<section class="card"><b>💡 Pista</b><p>${fmt(e.pista)}</p></section>`; };
   acciones.solucion = () => {
-    if (!S.sql[e.id]?.ok && intentos < 2 && !confirm("¿Seguro? Intentalo al menos dos veces antes: equivocarse es donde se aprende.")) return;
-    if (!S.sql[e.id]?.ok) { S.sql[e.id] = { ...(S.sql[e.id] || {}), vioSolucion: true }; save(); }
+    if (!limpio() && intentos < 2 && !confirm("¿Seguro? Intentalo al menos dos veces antes: equivocarse es donde se aprende.")) return;
+    marcarAyuda("solucion");
     salida.innerHTML = `<section class="card"><b>👀 Solución</b><pre><code>${esc(e.solucion)}</code></pre>
       <button class="btn secundario" data-act="copiar">Copiar al editor</button>
       <p class="sutil">Leela, entendé cada parte, borrala y escribila de memoria.</p></section>`;
@@ -866,7 +891,7 @@ function vProgreso() {
   const max = Math.max(50, ...dias.map((d) => S.xpDia[d] || 0));
   const todas = [...C.FRASES, ...C.ERRORES, ...C.CONCEPTOS];
   const aprendidas = todas.filter((x) => aprendida(x.id)).length;
-  const sqlOk = Object.values(S.sql).filter((x) => x.ok).length;
+  const sqlOk = C.EJERCICIOS.filter((e) => C.sqlEstado(e.id) === "limpio").length;
   const conWpm = S.speak.filter((r) => r.wpm);
   const prom = (arr) => (arr.length ? Math.round(arr.reduce((a, r) => a + r.wpm, 0) / arr.length) : 0);
   h(volver("#/mas") + `<h2 class="titulo-seccion">📈 Progreso</h2>
@@ -959,7 +984,7 @@ function vAjustes() {
 }
 
 // ---------------- PWA ----------------
-const VERSION = "1.1.3";
+const VERSION = "1.1.4";
 let deferredInstall = null;
 window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstall = e; });
 

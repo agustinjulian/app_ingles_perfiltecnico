@@ -12,7 +12,7 @@ const DEFAULTS = () => ({
   racha: { n: 0, ultimo: null },
   srs: {},              // { id: { reps, ease, ivl, due, lapses } }
   nuevosDia: {},        // { "2026-12-09": { frases: 5 } }
-  sql: {},              // { "sql-01": { ok: true, fecha, vioSolucion } }
+  sql: {},              // { "sql-01": { ok: true, fecha, repasar, ayuda, ayudaTipo } }
   speak: [],            // [{ id, fecha, wpm, palabras, seg }]
   dialogos: {},         // { id: { fecha, aciertos, total } }
   quiz: {},             // { id: { ok: n, mal: n } }

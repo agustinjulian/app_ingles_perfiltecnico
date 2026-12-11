@@ -20,6 +20,14 @@ export const MAZOS = {
 
 export const desbloqueado = (x) => x.n <= S.nivel;
 
+// Estado de un ejercicio SQL: "limpio" (resuelto sin ayuda), "repasar" (resuelto con pista o solución:
+// hay que repetirlo otro día sin ayuda para que cuente para el jefe) o null (sin resolver).
+export function sqlEstado(id) {
+  const st = S.sql[id];
+  if (!st?.ok) return null;
+  return (st.repasar ?? !!st.vioSolucion) ? "repasar" : "limpio";
+}
+
 export function estadoMazo(mazo) {
   const items = MAZOS[mazo].items.filter(desbloqueado);
   const vencidas = items.filter((x) => vence(x.id)).length;
@@ -181,14 +189,15 @@ export function requisitosJefe(n) {
   const tarjetas = [...FRASES, ...ERRORES, ...CONCEPTOS].filter((x) => x.n === n);
   const vistas = tarjetas.filter((x) => vista(x.id)).length;
   const sqlN = EJERCICIOS.filter((e) => e.n === n);
-  const sqlOk = sqlN.filter((e) => S.sql[e.id]?.ok).length;
+  const sqlOk = sqlN.filter((e) => sqlEstado(e.id) === "limpio").length;
+  const sqlRep = sqlN.filter((e) => sqlEstado(e.id) === "repasar").length;
   const spN = SPEAKING.filter((s) => s.n === n);
   const spOk = new Set(S.speak.filter((r) => spN.some((s) => s.id === r.id)).map((r) => r.id)).size;
   const dlgN = DIALOGOS.filter((d) => d.n === n);
   const dlgOk = dlgN.filter((d) => S.dialogos[d.id]).length;
   const req = [
     { txt: "Ver el 80 % de las tarjetas del nivel", hecho: vistas, meta: Math.ceil(tarjetas.length * 0.8) },
-    { txt: "Resolver el 70 % de los ejercicios SQL", hecho: sqlOk, meta: Math.ceil(sqlN.length * 0.7) },
+    { txt: "Resolver sin ayuda el 70 % de los ejercicios SQL" + (sqlRep ? ` (${sqlRep} para repetir sin pista ni solución)` : ""), hecho: sqlOk, meta: Math.ceil(sqlN.length * 0.7) },
     { txt: "Practicar speaking", hecho: spOk, meta: Math.min(2, spN.length) },
     { txt: "Completar los diálogos", hecho: dlgOk, meta: dlgN.length },
   ].filter((r) => r.meta > 0);
